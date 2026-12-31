@@ -1,136 +1,732 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#17324d">
-<title>Guion del presidente · Vida y Ministerio</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vida y Ministerio | Programador</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
 <style>
-:root{--navy:#17324d;--blue:#2d6288;--pale:#eef4f8;--line:#d5dee6;--ink:#243342;--muted:#627384;--paper:#fff}
-*{box-sizing:border-box}body{margin:0;background:#edf1f4;color:var(--ink);font:15px/1.5 Arial,Helvetica,sans-serif}
-header{background:var(--navy);color:white;padding:24px max(20px,calc((100% - 1100px)/2))}
-header h1{font-size:clamp(23px,4vw,32px);margin:0 0 4px}header p{margin:0;color:#d9e5ef}
-.toolbar{max-width:1100px;margin:16px auto;padding:0 18px;display:flex;gap:8px;flex-wrap:wrap}
-button,.file-label{border:0;border-radius:8px;padding:10px 15px;background:var(--blue);color:white;font-weight:700;cursor:pointer;font-size:14px}
-button.secondary,.file-label{background:#e1e9ef;color:var(--navy)}button.danger{background:#9b3940}
-main{max-width:1100px;margin:0 auto;padding:0 18px 40px}
-.sheet{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:16px 0;padding:clamp(18px,3vw,32px);box-shadow:0 3px 14px #17324d0c}
-.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid var(--navy);padding-bottom:14px;margin-bottom:20px}
-.eyebrow{font-size:11px;letter-spacing:2px;color:var(--blue);font-weight:700;text-transform:uppercase}
-h2{font-size:24px;margin:4px 0;color:var(--navy)}h3{font-size:18px;color:var(--navy);margin:0 0 12px}
-.step{display:flex;gap:12px;align-items:flex-start;margin:22px 0 10px}
-.num{background:var(--navy);color:white;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;flex:none;font-weight:700}
-.step h3{margin:2px 0}.duration{margin-left:auto;color:var(--blue);font-weight:700;white-space:nowrap}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label,.field-label{font-size:12px;text-transform:uppercase;letter-spacing:.7px;font-weight:700;color:var(--muted)}
-input,textarea,select{width:100%;border:1px solid var(--line);border-radius:7px;padding:10px 11px;font:inherit;color:var(--ink);background:#fff}
-textarea{min-height:76px;resize:vertical}input:focus,textarea:focus{outline:2px solid #9fc4df;border-color:var(--blue)}
-.checkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.check{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;background:var(--pale);border-radius:7px}
-.check input{width:auto;margin-top:4px;accent-color:var(--blue)}
-.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
-table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{background:var(--pale);color:var(--navy);font-size:12px;text-transform:uppercase;letter-spacing:.4px}td input,td textarea{border:0;padding:7px;min-width:100px}
-.script{background:#f3f7fa;border-left:4px solid var(--blue);padding:14px 16px;border-radius:0 8px 8px 0;margin:12px 0}
-.script textarea{background:transparent;border:0;padding:0;min-height:105px}
-.subsection{margin-top:18px}.footer-note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:24px}
-.status{font-size:12px;color:#d9e5ef;margin-left:auto;align-self:center}
-@media(max-width:650px){.grid,.grid.three,.checkgrid{grid-template-columns:1fr}.sheet-head{display:block}.duration{margin-left:42px}.toolbar button,.file-label{flex:1;text-align:center}}
-@media print{
- @page{size:A4;margin:12mm}body{background:white;font-size:11px}header,.toolbar,.no-print{display:none!important}main{max-width:none;padding:0}.sheet{border:0;border-radius:0;box-shadow:none;margin:0;padding:0;break-after:page}.sheet:last-child{break-after:auto}.sheet-head{margin-bottom:12px}h2{font-size:20px}.step{margin:13px 0 7px}.num{width:24px;height:24px}input,textarea{border:0!important;padding:4px!important;background:transparent!important}textarea{min-height:42px}.script{padding:8px 10px}th,td{padding:5px}.footer-note{margin-top:14px}
-}
-</style>
+:root{--navy:#17365d;--blue:#245b91;--ink:#243247;--muted:#66758a;--line:#dce4ee;--bg:#f3f6fa;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#142d4e,#28659b);color:white;padding:24px max(20px,calc((100% - 1160px)/2))}
+header h1{margin:0;font-size:clamp(24px,4vw,34px)}header p{margin:5px 0 0;color:#dce9f7}
+main{max-width:1160px;margin:24px auto;padding:0 16px}.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px}
+nav,.panel{min-width:0;background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 14px #20334a0a}
+nav button{display:block;width:100%;text-align:left;background:white;color:var(--ink);border:0;padding:11px;border-radius:8px;margin:3px 0;cursor:pointer}nav button.active,nav button:hover{background:#eaf2fa;color:var(--navy);font-weight:650}
+.sidebar{align-self:start;position:sticky;top:16px}.nav-group{margin-bottom:17px}.nav-heading{font-size:11px;font-weight:800;letter-spacing:.06em;color:#718096;padding:8px 10px 5px}.sidebar button{font-size:14px;padding:10px 12px;margin:2px 0}.sidebar button.active{border-left:3px solid var(--blue)}
+.weekend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.weekend-record{border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;background:#fbfcfe}.weekend-record h3{margin:0 0 7px}.weekend-record p{margin:4px 0}.weekend-record .actions{margin-top:10px}@media(max-width:760px){.sidebar{position:static}.nav-group{margin:0 8px 8px;flex:0 0 auto}.nav-heading{white-space:nowrap}.sidebar{display:flex;align-items:flex-start;overflow-x:auto}.sidebar button{white-space:nowrap;width:auto}.weekend-grid{grid-template-columns:1fr}}
+h2{margin:0 0 14px;color:var(--navy);font-size:22px}h3{margin:20px 0 8px;color:var(--navy);font-size:16px}
+label{display:block;font-weight:650;font-size:13px;margin:10px 0 5px}input,textarea,select{width:100%;padding:10px 11px;border:1px solid #cbd6e2;border-radius:8px;background:#fff;color:var(--ink);font:inherit}textarea{min-height:82px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}.btn.secondary{background:#e8eef5;color:#24415f}.btn.danger{background:#a33b3b}.hint{color:var(--muted);font-size:13px}.notice{padding:12px;border-radius:9px;background:#eef5fb;border:1px solid #d5e5f4;color:#284b70;margin:12px 0}
+.hidden{display:none!important}.part{border:1px solid var(--line);padding:14px;border-radius:10px;margin:10px 0;background:#fbfcfe}.part-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.part-title{font-weight:700;color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:14px}.board-title{text-align:center;margin:10px 0 18px}.board-title h3{margin:0 0 4px}.board-title p{margin:0;color:var(--muted)}.board-table{font-size:13px}.board-foot{color:var(--muted);font-size:12px;margin-top:14px}th,td{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}th{background:#edf3f9;color:#203f60}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+#status{font-size:13px;color:var(--muted);margin-top:8px}
+#loginPanel{max-width:560px;margin:18px auto;padding:10px 18px}#loginPanel input{max-width:100%}#acceso{min-height:360px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}nav{display:flex;overflow:auto;gap:4px;padding:8px}nav button{white-space:nowrap;width:auto}.row{grid-template-columns:1fr}}
+@media print{body{background:white}.no-print,header,nav,.screen-only{display:none!important}main{margin:0;max-width:none;padding:0}.layout{display:block}.panel{border:0;box-shadow:none;padding:0}.print-head{display:block!important}table{font-size:11px}th,td{padding:6px}}
+.saved-monthly-programs{display:flex;flex-direction:column;gap:22px}.saved-week{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;page-break-inside:avoid}.saved-week-head{display:grid;grid-template-columns:1fr 260px;gap:18px;margin-bottom:16px}.saved-week-head strong{font-size:17px;color:var(--navy)}.saved-week-meta{text-align:right}.saved-week-meta div{margin:3px 0}.saved-week .sw-song{margin:8px 0}.saved-section{margin:15px 0}.saved-section h3{display:flex;align-items:center;gap:9px;margin:0 0 8px;font-size:17px}.saved-section h3 span{font-size:21px}.saved-part{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:12px;padding:5px 8px;align-items:center}.saved-part-name{font-weight:650}.saved-role{text-align:right;color:#46566a}.saved-week-foot{display:flex;justify-content:space-between;gap:12px;margin:16px 0 0;padding-top:9px;border-top:1px solid #dce4ee;font-weight:650}.saved-month-title{text-align:center;margin:8px 0 20px}.saved-month-title h3{margin:0}.saved-empty{padding:20px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}@media(max-width:700px){.saved-week-head{grid-template-columns:1fr}.saved-week-meta{text-align:left}.saved-part{grid-template-columns:1fr}.saved-role{text-align:left}}@media print{.saved-week{border:0;border-radius:0;padding:10mm 4mm;margin:0 0 8mm;break-inside:avoid}.saved-month-title{margin-bottom:8mm}.saved-part{grid-template-columns:minmax(0,1fr) 220px}}
+#publisherList{overflow-x:auto}#publisherList table{width:100%;border-collapse:collapse}.btn.danger{background:#9b3030;color:white}.btn.secondary{background:#eaf0f6;color:#203f60}
+fieldset.pub-functions{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}fieldset.pub-functions legend{font-weight:700;color:var(--navy);padding:0 6px}.pub-function-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px}.pub-function-grid label{display:flex;align-items:center;gap:8px;margin:3px 0;font-weight:500;font-size:14px}.pub-function-grid input{width:auto;margin:0;accent-color:var(--blue)}@media(max-width:760px){.pub-function-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.program-bottom-actions{margin:22px 0 4px;padding:14px 0;border-top:1px solid var(--line);justify-content:flex-end}
+.board-edit{font:inherit;color:inherit;border:1px dashed #aab4bd;border-radius:3px;background:rgba(255,255,255,.72);padding:2px 4px;min-width:65px;max-width:100%;}.board-edit:focus{outline:2px solid #28717a;border-style:solid;background:#fff}.bpdesc .board-edit{font-weight:700;width:auto}.bphead>div:first-child>.board-edit[type="date"]{font-weight:700}.no-print .hint{margin:4px 0 8px}</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<header>
- <h1>Guion del presidente</h1>
- <p>Reunión Vida y Ministerio Cristiano · Preparación y desarrollo</p>
-</header>
-<div class="toolbar no-print">
- <button onclick="window.print()">Imprimir / Guardar PDF</button>
- <button class="secondary" onclick="exportData()">Exportar datos (JSON)</button>
- <label class="file-label" for="importFile">Importar datos</label><input class="no-print" id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
- <button class="secondary" onclick="clearForm()">Limpiar formulario</button>
- <span class="status" id="saveStatus">Guardado automático activado</span>
+<header><h1>Vida y Ministerio</h1><p>Programador semanal de reuniones · Importación directa de archivos JWPUB</p></header>
+<main id="appMain">
+<div class="layout">
+<nav class="no-print sidebar" aria-label="Menú principal">
+<div class="nav-group"><div class="nav-heading">CUENTA</div><button class="active" data-tab="acceso">🔐 Acceso</button></div>
+<div class="nav-group"><div class="nav-heading">📖 REUNIÓN ENTRE SEMANA</div>
+<button data-tab="importar">Importar cuaderno JWPUB</button>
+<button data-tab="programa">Revisar programa semanal</button>
+<button data-tab="programacion">Programación guardada</button></div>
+<div class="nav-group"><div class="nav-heading">👥 REUNIÓN DEL FIN DE SEMANA</div>
+<button data-tab="finSemanaImportar">Importar cuaderno JWPUB</button>
+<button data-tab="finSemana">Programa de la reunión</button>
+<button data-tab="finSemanaDiscurso">Discurso público</button>
+<button data-tab="finSemanaAtalaya">Estudio de La Atalaya</button></div>
+<div class="nav-group"><div class="nav-heading">⚙️ ADMINISTRACIÓN</div>
+<button data-tab="congregacion">Datos de congregación</button>
+<button data-tab="respaldo">Copias de seguridad</button></div>
+</nav>
+<section class="panel">
+<datalist id="publisherNames"></datalist>
+<div id="acceso" class="tab">
+<div id="loginPanel">
+<h2>Acceso a Vida y Ministerio</h2>
+<p class="hint">Inicia sesión con la cuenta que el administrador te proporcionó.</p>
+<label for="loginEmail">Correo electrónico</label><input id="loginEmail" type="email" autocomplete="username" required>
+<label for="loginPassword">Contraseña</label><input id="loginPassword" type="password" autocomplete="current-password" required>
+<div class="actions"><button class="btn" id="loginButton">Iniciar sesión</button><button class="btn secondary hidden" id="logoutButton">Cerrar sesión</button></div>
+<p id="authStatus" role="status" class="hint"></p>
 </div>
-<main>
-<form id="meetingForm">
-<section class="sheet">
- <div class="sheet-head"><div><div class="eyebrow">Plantilla de apoyo · 1 de 2</div><h2>Guion del presidente</h2><div>Preparación y desarrollo</div></div><div class="field"><label>Fecha</label><input name="fecha" type="date"></div></div>
- <div class="grid three">
-  <div class="field"><label>Semana / programa</label><input name="semana" placeholder="Ej. Semana del 10 al 16"></div>
-  <div class="field"><label>Presidente</label><input name="presidente" placeholder="Nombre"></div>
-  <div class="field"><label>Canción inicial (núm.)</label><input name="cancionInicial" placeholder="Número"></div>
+</div>
+<div id="importar" class="tab hidden">
+<h2>Importar cuaderno JWPUB</h2>
+<p>Selecciona el archivo de la Guía de actividades descargado desde JW Library. El programa leerá la base de datos interna y recuperará el contenido de cada semana.</p>
+<div class="notice"><b>Formato recomendado:</b> .jwpub. La aplicación procesa el archivo localmente en tu navegador. No se envía a ningún servidor. Revisa las asignaciones antes de guardarlas o imprimirlas.</div>
+<label for="jwpubFile">Archivo JWPUB</label><input id="jwpubFile" type="file" accept=".jwpub,application/octet-stream">
+<div class="actions"><button class="btn" id="readJwpub" class="admin-only">Leer archivo JWPUB</button><button class="btn secondary" id="clearJwpub">Limpiar</button></div>
+<div id="status" role="status"></div>
+<div id="weekPickerWrap" class="hidden"><label for="weekPicker">Semana encontrada</label><select id="weekPicker"></select><div class="actions"><button class="btn" id="loadWeek" class="admin-only">Cargar esta semana en el programa</button></div></div>
+<div id="pubInfo" class="hint"></div>
+<label for="rawText">Texto de la semana seleccionada (solo lectura)</label><textarea id="rawText" placeholder="El contenido de la semana aparecerá aquí..." readonly></textarea>
+<p class="hint">Se leen los títulos y el contenido del documento JWPUB. La asignación, duración y sección se detectan automáticamente; los participantes y ayudantes se completan en el programador.</p>
+</div>
+<div id="programa" class="tab hidden">
+<h2>Programa semanal</h2>
+<div class="notice no-print">
+ <b>Buscar y modificar un programa guardado</b>
+ <p class="hint">Busca una semana guardada en tu espacio de administrador. Al cargarla podrás modificar sus datos y guardar los cambios sin crear otra semana.</p>
+ <div class="actions"><button class="btn secondary" type="button" id="searchSavedProgram">Buscar programas guardados</button></div>
+ <div id="savedProgramSearchPanel" class="hidden">
+  <label for="savedProgramSelect">Semanas guardadas</label>
+  <select id="savedProgramSelect"><option value="">Selecciona una semana</option></select>
+  <div class="actions"><button class="btn" type="button" id="loadSavedProgram">Abrir para modificar</button><button class="btn secondary" type="button" id="cancelSavedProgramSearch">Cancelar</button></div>
+  <p id="savedProgramSearchStatus" class="hint" role="status"></p>
  </div>
- <div class="step"><span class="num">1</span><h3>Antes de empezar</h3></div>
- <div class="checkgrid">
-  <label class="check"><input type="checkbox" name="checkCancion"> Confirma canción inicial y oración.</label>
-  <label class="check"><input type="checkbox" name="checkNombres"> Ten listos nombres y títulos de participantes.</label>
-  <label class="check"><input type="checkbox" name="checkBeneficios"> Anota beneficios concretos del programa.</label>
-  <label class="check"><input type="checkbox" name="checkRepaso"> Prepara repaso, vista previa y anuncios necesarios.</label>
+</div>
+<div class="row">
+<div><label for="meetingDate">Fecha de la reunión</label><input id="meetingDate" type="date"></div>
+<div><label for="meetingDay">Día / horario</label><input id="meetingDay" placeholder="Ej.: Jueves · 19:30"></div>
+</div>
+<label for="weekTheme">Tema o título de la semana</label><input id="weekTheme" placeholder="Tema de la semana">
+<h3>Datos adicionales para la hoja impresa</h3>
+<div class="row">
+ <div><label for="songOpening">Canción inicial</label><input id="songOpening" placeholder="Ej.: 83"></div>
+ <div><label for="president">Presidente</label><input id="president" list="publisherNames" placeholder="Nombre"></div>
+ <div><label for="openingPrayer">Oración inicial</label><input id="openingPrayer" list="publisherNames" placeholder="Nombre"></div>
+ <div><label for="songMiddle">Canción intermedia</label><input id="songMiddle" placeholder="Ej.: 2"></div>
+ <div><label for="conductor">Conductor del estudio bíblico</label><input id="conductor" list="publisherNames" placeholder="Nombre del conductor"></div>
+ <div><label for="reader">Lector del estudio bíblico</label><input id="reader" list="publisherNames" placeholder="Nombre del lector"></div>
+ <div><label for="closingPrayer">Oración final</label><input id="closingPrayer" list="publisherNames" placeholder="Nombre"></div>
+ <div><label for="songClosing">Canción final</label><input id="songClosing" placeholder="Ej.: 164"></div>
+</div>
+<div class="actions no-print"><button class="btn" id="addPart" class="admin-only">+ Agregar parte</button><button class="btn secondary" id="officialView">Vista formato oficial</button><button class="btn secondary" id="customView">Vista personalizada</button></div>
+<div id="parts"></div>
+<div id="printArea" class="hidden"></div>
+<div class="actions no-print program-bottom-actions"><button class="btn" id="saveProgram" class="admin-only">Guardar programa</button><button class="btn" id="printProgram">Imprimir / PDF</button></div>
+</div>
+<div id="finSemanaImportar" class="tab hidden">
+<h2>Importar cuaderno JWPUB · Fin de semana</h2>
+<p>Selecciona el archivo JWPUB que contiene el material que deseas consultar para preparar la reunión del fin de semana.</p>
+<div class="notice"><b>Importante:</b> este espacio permite seleccionar y verificar el archivo. La importación automática de los datos del discurso público y del artículo de La Atalaya requiere definir primero qué publicación JWPUB utilizarás; no se copiarán datos a los programas de entre semana.</div>
+<label for="weekendJwpubFile">Archivo JWPUB</label><input id="weekendJwpubFile" type="file" accept=".jwpub,application/octet-stream">
+<div class="actions"><button class="btn" type="button" id="inspectWeekendJwpub">Verificar archivo</button><button class="btn secondary" type="button" id="clearWeekendJwpub">Limpiar</button></div>
+<p id="weekendJwpubStatus" class="hint" role="status"></p>
+</div>
+<div id="finSemana" class="tab hidden">
+<h2>Programa de la reunión del fin de semana</h2>
+<p class="hint">Datos generales de la reunión. Los detalles del discurso público y del Estudio de La Atalaya se administran en sus secciones independientes.</p>
+<div class="notice no-print"><b>Buscar y modificar un programa guardado</b><div class="row"><div><label for="weekendSavedSelect">Programas guardados</label><select id="weekendSavedSelect"><option value="">Selecciona una fecha</option></select></div><div style="align-self:end"><div class="actions"><button class="btn secondary" type="button" id="weekendLoad">Abrir para modificar</button><button class="btn secondary" type="button" id="weekendNew">Nuevo programa</button></div></div></div><p id="weekendStatus" class="hint" role="status"></p></div>
+<div class="weekend-grid"><div><label for="weekendDate">Fecha</label><input id="weekendDate" type="date"></div><div><label for="weekendTime">Horario</label><input id="weekendTime" placeholder="Ej.: 10:00"></div></div>
+<div class="actions no-print"><button class="btn admin-only" id="weekendSave">Guardar programa</button><button class="btn secondary" id="weekendPrint">Imprimir / PDF</button></div>
+</div>
+<div id="finSemanaDiscurso" class="tab hidden">
+<h2>Discurso público</h2>
+<p class="hint">Datos del discurso y de quienes participan en esta parte de la reunión.</p>
+<label for="weekendTheme">Tema del discurso público</label><input id="weekendTheme" placeholder="Título del discurso público">
+<div class="weekend-grid"><div><label for="weekendSpeaker">Orador</label><input id="weekendSpeaker" list="publisherNames" placeholder="Nombre del orador"></div><div><label for="weekendCongregation">Congregación del orador</label><input id="weekendCongregation" placeholder="Congregación"></div></div>
+<div class="weekend-grid"><div><label for="weekendChairman">Presidente</label><input id="weekendChairman" list="publisherNames"></div><div><label for="weekendOpeningPrayer">Oración inicial</label><input id="weekendOpeningPrayer" list="publisherNames"></div></div>
+<div class="actions no-print"><button class="btn admin-only" id="weekendSaveSpeech" type="button">Guardar cambios</button></div>
+</div>
+<div id="finSemanaAtalaya" class="tab hidden">
+<h2>Estudio de La Atalaya</h2>
+<p class="hint">Registra el artículo, el conductor, el lector y los datos de cierre de la reunión.</p>
+<label for="weekendWatchtowerTitle">Artículo / título</label><input id="weekendWatchtowerTitle" placeholder="Título del artículo">
+<div class="weekend-grid"><div><label for="weekendConductor">Conductor</label><input id="weekendConductor" list="publisherNames"></div><div><label for="weekendReader">Lector</label><input id="weekendReader" list="publisherNames"></div></div>
+<div class="weekend-grid"><div><label for="weekendOpeningSong">Canción inicial</label><input id="weekendOpeningSong" placeholder="Número"></div><div><label for="weekendClosingSong">Canción final</label><input id="weekendClosingSong" placeholder="Número"></div></div>
+<label for="weekendClosingPrayer">Oración final</label><input id="weekendClosingPrayer" list="publisherNames">
+<label for="weekendNotes">Observaciones</label><textarea id="weekendNotes" placeholder="Notas opcionales"></textarea>
+<div class="actions no-print"><button class="btn admin-only" id="weekendSaveWatchtower" type="button">Guardar cambios</button></div>
+</div>
+<div id="finSemanaArchivo" class="tab hidden"><h2>Programación mensual · Fin de semana</h2><p>Consulta e imprime los programas del fin de semana guardados, sin mezclarlos con las reuniones entre semana.</p><div class="row no-print"><div><label for="weekendArchiveMonth">Mes</label><input id="weekendArchiveMonth" type="month"></div><div style="align-self:end"><div class="actions"><button class="btn" id="weekendRefresh">Mostrar programas</button><button class="btn secondary" id="weekendArchivePrint">Imprimir / PDF</button></div></div></div><div id="weekendArchiveList"></div></div>
+<div id="congregacion" class="tab hidden">
+<h2>Datos de congregación</h2>
+<div class="row"><div><label for="congName">Nombre de la congregación</label><input id="congName" placeholder="Nombre"></div><div><label for="congNumber">Número (opcional)</label><input id="congNumber" placeholder="Número"></div></div>
+<div class="row"><div><label for="congMeetingDay">Día de reunión</label><select id="congMeetingDay"><option value="">Seleccionar día</option><option value="Lunes">Lunes</option><option value="Martes">Martes</option><option value="Miércoles">Miércoles</option><option value="Jueves">Jueves</option><option value="Viernes">Viernes</option><option value="Sábado">Sábado</option><option value="Domingo">Domingo</option></select></div><div><label for="coordinator">Coordinador / contacto (opcional)</label><input id="coordinator" placeholder="Nombre"></div></div>
+<div class="actions"><button class="btn" id="saveCong" class="admin-only">Guardar datos</button></div>
+</div>
+<div id="publicadores" class="tab hidden">
+<h2>6. Administración de publicadores</h2>
+<p>Registra, edita y administra los publicadores y las funciones que pueden desempeñar en la reunión.</p>
+<div class="notice">Los datos se guardan localmente en este navegador y se pueden incluir en la copia de seguridad JSON.</div>
+<div class="row">
+ <div><label for="pubName">Nombre y apellidos</label><input id="pubName" placeholder="Nombre del publicador"></div>
+ <div><label for="pubGroup">Grupo</label><input id="pubGroup" placeholder="Ej.: Grupo 1"></div>
+</div>
+<fieldset class="pub-functions">
+ <legend>Funciones / asignaciones</legend>
+ <div class="pub-function-grid">
+  <label><input type="checkbox" data-pub-function value="Presidente"> Presidente</label>
+  <label><input type="checkbox" data-pub-function value="Oración"> Oración</label>
+  <label><input type="checkbox" data-pub-function value="Estudiante"> Estudiante</label>
+  <label><input type="checkbox" data-pub-function value="Ayudante"> Ayudante</label>
+  <label><input type="checkbox" data-pub-function value="Conductor"> Conductor</label>
+  <label><input type="checkbox" data-pub-function value="Lectura de la Biblia"> Lectura de la Biblia</label>
+  <label><input type="checkbox" data-pub-function value="Lector del Libro"> Lector del Libro</label>
+  <label><input type="checkbox" data-pub-function value="Discurso"> Discurso</label>
+  <label><input type="checkbox" data-pub-function value="Tesoros de la Biblia"> Tesoros de la Biblia</label>
+  <label><input type="checkbox" data-pub-function value="Seamos mejores maestros"> Seamos mejores maestros</label>
+  <label><input type="checkbox" data-pub-function value="Nuestra vida cristiana"> Nuestra vida cristiana</label>
+  <label><input type="checkbox" data-pub-function value="Empecemos conversaciones"> Empecemos conversaciones</label>
+  <label><input type="checkbox" data-pub-function value="Hagamos revisitas"> Hagamos revisitas</label>
+  <label><input type="checkbox" data-pub-function value="Hagamos discípulos"> Hagamos discípulos</label>
+  <label><input type="checkbox" data-pub-function value="Expliquemos nuestras creencias"> Expliquemos nuestras creencias</label>
+  <label><input type="checkbox" data-pub-function value="¿Qué dirías?"> ¿Qué dirías?</label>
+  <label><input type="checkbox" data-pub-all> Todas las funciones</label>
  </div>
- <div class="step"><span class="num">2</span><h3>Canción y oración</h3></div>
- <div class="grid">
-  <div class="field"><label>Título de la canción inicial</label><input name="tituloCancionInicial"></div>
-  <div class="field"><label>Oración inicial · hermano</label><input name="oracionInicial"></div>
- </div><p class="hint">La canción y la oración preceden a las palabras de introducción.</p>
- <div class="step"><span class="num">3</span><h3>Palabras de introducción</h3><span class="duration">1 minuto</span></div>
- <div class="script"><strong>Modelo de introducción</strong><textarea name="introduccion" rows="4">Buenas tardes. Sean bienvenidos a nuestra reunión Vida y Ministerio Cristiano. Hoy veremos [idea o tema principal]. Nos será útil porque [beneficio para la congregación]. También prestemos atención a [otro punto destacado]. Comencemos con la sección “Tesoros de la Biblia”.</textarea></div>
- <h3 class="eyebrow">Completa antes de la reunión</h3>
- <div class="grid three">
-  <div class="field"><label>Idea principal</label><textarea name="ideaPrincipal"></textarea></div>
-  <div class="field"><label>Beneficio</label><textarea name="beneficio"></textarea></div>
-  <div class="field"><label>Otro punto</label><textarea name="otroPunto"></textarea></div>
- </div>
- <div class="step"><span class="num">4</span><h3>Presentaciones y transiciones</h3></div>
- <p class="hint">Usa presentaciones breves. Di el nombre y el título de la asignación; evita comentarios largos entre partes.</p>
- <table><thead><tr><th style="width:25%">Parte</th><th>Participante / título</th><th>Nota breve</th></tr></thead><tbody>
-  <tr><td><strong>Tesoros de la Biblia</strong></td><td><input name="tesorosParticipante" aria-label="Participante y título Tesoros"></td><td><input name="tesorosNota" aria-label="Nota Tesoros"></td></tr>
-  <tr><td><strong>Seamos mejores maestros</strong></td><td><input name="maestrosParticipante" aria-label="Participante y título Maestros"></td><td><input name="maestrosNota" aria-label="Nota Maestros"></td></tr>
-  <tr><td><strong>Nuestra vida cristiana</strong></td><td><input name="vidaParticipante" aria-label="Participante y título Vida cristiana"></td><td><input name="vidaNota" aria-label="Nota Vida cristiana"></td></tr>
- </tbody></table>
- <div class="footer-note">Basado en Instrucciones para la reunión Vida y Ministerio Cristianos, S-38-S 8/26, párrs. 2, 18-20 y 25. · Uso personal · No es una publicación oficial.</div>
+</fieldset>
+<label for="pubNotes">Observaciones</label><textarea id="pubNotes" placeholder="Información adicional (opcional)"></textarea>
+<div class="actions"><button class="btn" id="savePublisher" class="admin-only">Guardar publicador</button><button class="btn secondary" id="cancelPublisher" class="admin-only" type="button">Cancelar edición</button></div>
+<input type="hidden" id="pubEditId">
+<h3>Lista de publicadores</h3>
+<div class="row"><div><label for="pubSearch">Buscar publicador</label><input id="pubSearch" placeholder="Escribe un nombre..." ></div><div><label for="pubFilterGroup">Filtrar por grupo</label><input id="pubFilterGroup" placeholder="Todos los grupos"></div></div>
+<div id="publisherList"></div>
+</div>
+<div id="tablero" class="tab hidden">
+<h2>5. Tablero de programación mensual</h2>
+<p>Consulta los programas semanales que ya guardaste y prepara una hoja mensual para colocar en el tablero de la congregación.</p>
+<div class="row no-print">
+ <div><label for="boardMonth">Mes que deseas consultar</label><input id="boardMonth" type="month"></div>
+ <div style="align-self:end"><div class="actions"><button class="btn" id="refreshBoard">Actualizar tablero</button><button class="btn secondary" id="printBoard">Imprimir programación mensual</button></div></div>
+</div>
+<div class="notice no-print">Primero guarda cada semana desde la pestaña <b>2. Revisar programa</b>. El tablero reúne automáticamente los programas guardados del mes seleccionado.</div>
+<div id="monthlyBoard"></div>
+</div>
+<div id="programacion" class="tab hidden">
+<h2>7. Programación mensual guardada</h2>
+<p>Consulta las semanas que ya guardaste en «2. Revisar programa». Se muestran una debajo de otra, con el mismo orden y formato de las secciones del Programa semanal.</p>
+<div class="row no-print">
+ <div><label for="archiveMonth">Mes que deseas consultar</label><input id="archiveMonth" type="month"></div>
+ <div style="align-self:end"><div class="actions"><button class="btn" id="refreshArchive">Mostrar semanas</button><button class="btn secondary" id="printArchive">Imprimir / PDF</button></div></div>
+</div>
+<div class="notice no-print">Esta sección reúne únicamente las semanas guardadas del mes seleccionado. Cada administrador ve y consulta los programas de su propio espacio de trabajo.</div>
+<div id="savedMonthlyPrograms" class="saved-monthly-programs"></div>
+</div>
+<div id="respaldo" class="tab hidden">
+<h2>Copias de seguridad</h2>
+<p>Los datos se guardan en este navegador. Exporta un archivo JSON para conservarlos o trasladarlos a otro dispositivo.</p>
+<div class="actions"><button class="btn" id="exportJson">Exportar JSON</button><label class="btn secondary" style="display:inline-block">Importar JSON<input id="importJson" class="admin-only" type="file" accept="application/json" hidden></label></div>
+<div class="notice">No borres los datos del navegador sin antes exportar una copia. GitHub Pages publica la aplicación, pero no sincroniza los datos entre dispositivos.</div>
+</div>
 </section>
-<section class="sheet">
- <div class="sheet-head"><div><div class="eyebrow">Plantilla de apoyo · 2 de 2</div><h2>Guion del presidente</h2><div>Cierre de la reunión · Resumen, próximos pasos y anuncios</div></div><div class="field"><label>Fecha</label><input name="fechaCierre" type="date"></div></div>
- <div class="field"><label>Semana siguiente</label><input name="semanaSiguiente" placeholder="Tema o fechas de la próxima semana"></div>
- <div class="step"><span class="num">5</span><h3>Palabras de conclusión</h3><span class="duration">3 minutos</span></div>
- <p class="hint">Ajusta el contenido al tiempo. Repasa lo útil, despierta interés y deja espacio para anuncios y cartas.</p>
- <div class="subsection"><div class="field"><label>1 · Repaso — ¿Qué ideas prácticas queremos recordar?</label><textarea name="repaso" rows="3"></textarea></div></div>
- <div class="subsection"><div class="field"><label>2 · Participación — Si el tiempo lo permite: comentario breve del auditorio</label><textarea name="participacion" rows="2"></textarea></div></div>
- <div class="subsection"><div class="field"><label>3 · Próxima semana — Tema o pasaje destacado y beneficio</label><textarea name="proximaSemana" rows="3"></textarea></div></div>
- <div class="grid">
-  <div class="field"><label>Estudiantes de la próxima semana (si es posible)</label><textarea name="estudiantes" rows="4"></textarea></div>
-  <div class="field"><label>Anuncios o cartas que se leerán</label><textarea name="anuncios" rows="4"></textarea></div>
- </div>
- <div class="step"><span class="num">6</span><h3>Canción y oración de conclusión</h3></div>
- <div class="grid three">
-  <div class="field"><label>Canción núm.</label><input name="cancionFinal"></div>
-  <div class="field"><label>Título</label><input name="tituloCancionFinal"></div>
-  <div class="field"><label>Oración · hermano</label><input name="oracionFinal"></div>
- </div>
- <p class="hint">La reunión termina con canción y oración. Duración total, incluidas canciones y oraciones: <strong>1 h 45 min.</strong></p>
- <div class="step"><span class="num">!</span><h3>Recordatorios</h3></div>
- <ul>
-  <li>Los comentarios de transición deben ser muy breves y ninguna asignación debe pasarse de tiempo.</li>
-  <li>Los asuntos cotidianos (por ejemplo, horarios de predicación y limpieza) van en el tablero de anuncios.</li>
-  <li>Si falta tiempo para cartas o anuncios, el presidente pedirá acortar intervenciones de «Nuestra vida cristiana».</li>
- </ul>
- <div class="field"><label>Notas personales adicionales</label><textarea name="notasAdicionales" rows="3"></textarea></div>
- <div class="footer-note">Basado en Instrucciones para la reunión Vida y Ministerio Cristianos, S-38-S 8/26, párrs. 2, 18-20 y 25. · Uso personal · No es una publicación oficial.</div>
-</section>
-</form>
+</div>
 </main>
+<footer>Herramienta personal de organización. Verifica todas las asignaciones y los datos con el material semanal oficial.</footer>
 <script>
-const form=document.getElementById('meetingForm'), KEY='guionPresidenteVidaMinisterio_v1';
-function collect(){const d={};for(const el of form.elements){if(!el.name)continue;d[el.name]=el.type==='checkbox'?el.checked:el.value}return d}
-function apply(d){for(const el of form.elements){if(!el.name||!(el.name in d))continue;if(el.type==='checkbox')el.checked=!!d[el.name];else el.value=d[el.name]??''}}
-function save(){localStorage.setItem(KEY,JSON.stringify(collect()));document.getElementById('saveStatus').textContent='Guardado en este dispositivo · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}
-form.addEventListener('input',save);form.addEventListener('change',save);
-try{const saved=localStorage.getItem(KEY);if(saved)apply(JSON.parse(saved))}catch(e){console.warn('No se pudieron recuperar los datos',e)}
-function exportData(){const blob=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='guion-presidente-vida-ministerio.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(ev){const file=ev.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{apply(JSON.parse(r.result));save();alert('Datos importados correctamente.')}catch(e){alert('El archivo JSON no es válido.')}};r.readAsText(file);ev.target.value=''}
-function clearForm(){if(!confirm('¿Deseas borrar todos los campos y los datos guardados en este dispositivo?'))return;form.reset();localStorage.removeItem(KEY);document.getElementById('saveStatus').textContent='Formulario limpio'}
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+const KEY='vidaMinisterio_app_v1';
+let activeStorageKey=KEY;
+const defaults=[
+ ['TESOROS DE LA BIBLIA','Discurso','10 min'],['TESOROS DE LA BIBLIA','Busquemos perlas escondidas','10 min'],['TESOROS DE LA BIBLIA','Lectura de la Biblia','4 min'],
+ ['SEAMOS MEJORES MAESTROS','Primera conversación','3 min'],['SEAMOS MEJORES MAESTROS','Revisita','4 min'],['SEAMOS MEJORES MAESTROS','Curso bíblico','5 min'],
+ ['NUESTRA VIDA CRISTIANA','Necesidades de la congregación','15 min'],['NUESTRA VIDA CRISTIANA','Estudio bíblico de la congregación','30 min']
+];
+let parts=[],view='official';
+let currentUser=null;
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{congregation:{},programs:[]}}catch{return {congregation:{},programs:[]}}}
+let db=load();db.publishers=db.publishers||[];db.weekendPrograms=Array.isArray(db.weekendPrograms)?db.weekendPrograms:[];
+function persist(){localStorage.setItem(activeStorageKey,JSON.stringify(db))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(id){if(!currentUser&&id!=='acceso'){id='acceso';setAuthMessage('Primero inicia sesión para acceder a las demás secciones.')}document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='tablero'&&typeof renderBoard==='function')renderBoard();if(id==='programacion'&&typeof renderArchive==='function')renderArchive();if(id==='finSemanaArchivo'&&typeof renderWeekendArchive==='function')renderWeekendArchive()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function addPart(data={section:'',title:'',duration:'',student:'',assistant:'',notes:''}){parts.push({...data,id:crypto.randomUUID()});renderParts()}
+function normalizeProgramParts(program){
+ const list=Array.isArray(program?.parts)?program.parts:[];
+ const date=String(program?.date||'');
+ const normalizeText=value=>String(value||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+ const weekLabel=normalizeText(program?.day||program?.meetingDay||program?.title||'');
+ const febWeekFromLabel=/22\s*[-–—]\s*28\s+de\s+febrero/.test(weekLabel);
+ const febWeekFromDate=/^2027-02-(2[2-8])$/.test(date);
+ const isFeb22to28=febWeekFromLabel||febWeekFromDate;
+ const validSections=['TESOROS DE LA BIBLIA','SEAMOS MEJORES MAESTROS','NUESTRA VIDA CRISTIANA'];
+ const normalized=list.map((part,index)=>{
+  const item={...part};
+  item.num=Number(item.num)||index+1;
+  const title=normalizeText(item.title);
+  let section=String(item.section||'').trim().toLocaleUpperCase('es');
+  // Las partes 7 de las primeras tres semanas de febrero pertenecen a NUESTRA VIDA CRISTIANA.
+  // La semana del 22 al 28 tiene cuatro asignaciones de Hagamos discípulos en SEAMOS MEJORES MAESTROS.
+  if(!isFeb22to28 && item.num===7 && (
+    title.includes('como mantener el entusiasmo en la predicacion') ||
+    title.includes('que nada te impida servirle a jehova') ||
+    title.includes('informe de servicio anual')
+  )) section='NUESTRA VIDA CRISTIANA';
+  if(isFeb22to28 && item.num>=4 && item.num<=7 && title.includes('hagamos discipulos')) section='SEAMOS MEJORES MAESTROS';
+  if(title.includes('estudio biblico de la congregacion') || title.includes('necesidades de la congregacion') || title.includes('comienza la campana de la conmemoracion')) section='NUESTRA VIDA CRISTIANA';
+  if(!validSections.includes(section)) section=item.num<=3?'TESOROS DE LA BIBLIA':item.num<=7?'SEAMOS MEJORES MAESTROS':'NUESTRA VIDA CRISTIANA';
+  item.section=section;
+  return item;
+ });
+ // El Estudio bíblico de la congregación forma parte de todas las reuniones semanales.
+ // Si no llegó en la importación o no estaba guardado, se agrega sin duplicarlo.
+ const hasBibleStudy=normalized.some(x=>normalizeText(x.title).includes('estudio biblico de la congregacion'));
+ if(!hasBibleStudy){
+  const num=normalized.length?Math.max(...normalized.map(x=>Number(x.num)||0))+1:8;
+  normalized.push({num,section:'NUESTRA VIDA CRISTIANA',title:'Estudio bíblico de la congregación',duration:'30 min',student:'',assistant:'',notes:'wcg cap. 27'});
+ }
+ return normalized.sort((a,b)=>(Number(a.num)||0)-(Number(b.num)||0));
+}
+function renderParts(){
+ parts=normalizeProgramParts({date:$('meetingDate').value,day:$('meetingDay').value,parts});
+ $('parts').innerHTML=parts.map((p,i)=>`<div class="part" data-id="${p.id}">
+ <div class="part-top"><span class="part-title">Parte ${i+1}</span><button class="btn danger no-print" data-remove="${p.id}">Eliminar</button></div>
+ <label>Sección</label><input data-field="section" value="${esc(p.section)}" placeholder="Ej.: TESOROS DE LA BIBLIA">
+ <label>Título / asignación</label><input data-field="title" value="${esc(p.title)}">
+ <div class="row"><div><label>Duración</label><input data-field="duration" value="${esc(p.duration)}" placeholder="5 min"></div><div><label>Estudiante / participante</label><input data-field="student" list="publisherNames" value="${esc(p.student)}"></div></div>
+ <label>Ayudante (si corresponde)</label><select data-field="assistant"><option value="">— Seleccionar publicador (opcional) —</option>${[...new Set([...(db.publishers||[]).map(x=>x.name).filter(Boolean),...(p.assistant?[p.assistant]:[])])].sort((a,b)=>a.localeCompare(b,'es')).map(name=>`<option value="${esc(name)}" ${name===p.assistant?'selected':''}>${esc(name)}</option>`).join('')}</select>
+ <label>Referencia / notas</label><textarea data-field="notes">${esc(p.notes)}</textarea></div>`).join('');
+ $('parts').querySelectorAll('[data-field]').forEach(el=>el.oninput=()=>{let card=el.closest('.part'),p=parts.find(x=>x.id===card.dataset.id);p[el.dataset.field]=el.value});
+ $('parts').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{parts=parts.filter(p=>p.id!==b.dataset.remove);renderParts()});
+}
+$('meetingDate').addEventListener('change',()=>{if(parts.length)renderParts();});
+$('addPart').onclick=()=>addPart();
+let jwWeeks=[],selectedWeek=null;
+const JWPUB_MASK='11cbb5587e32846d4c26790c633da289f66fe5842a3a585ce1bc3a294af5ada7';
+function bytesFromHex(hex){return new Uint8Array(hex.match(/.{2}/g).map(x=>parseInt(x,16)))}
+function concatBytes(a,b){const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out}
+async function sha256(data){return new Uint8Array(await crypto.subtle.digest('SHA-256',data))}
+async function decryptJwContent(blob,key,iv){
+ const cryptoKey=await crypto.subtle.importKey('raw',key,{name:'AES-CBC'},false,['decrypt']);
+ const decrypted=await crypto.subtle.decrypt({name:'AES-CBC',iv},cryptoKey,blob);
+ if(!('DecompressionStream' in window))throw new Error('Este navegador no permite descomprimir el contenido JWPUB. Usa una versión reciente de Chrome o Edge.');
+ const stream=new Blob([decrypted]).stream().pipeThrough(new DecompressionStream('deflate'));
+ return await new Response(stream).text();
+}
+function htmlToText(html){const spaced=String(html).replace(/<(?:br|\/p|\/div|\/h[1-6]|\/li|\/section|\/header|\/article|\/blockquote|\/tr|\/td)\b[^>]*>/gi,' ').replace(/<[^>]+>/g,' ');const doc=new DOMParser().parseFromString(spaced,'text/html');return (doc.body?.textContent||'').replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').replace(/\s+/g,' ').trim()}
+function detectSection(text,pos){const markers=['TESOROS DE LA BIBLIA','SEAMOS MEJORES MAESTROS','NUESTRA VIDA CRISTIANA'];let current='';let latest=-1;for(const name of markers){const re=new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');let m;while((m=re.exec(text))!==null){if(m.index<=pos&&m.index>latest){latest=m.index;current=name}}}return current||'TESOROS DE LA BIBLIA'}
+function parseJwWeek(week){
+ const text=week.text.replace(/\u00a0/g,' ');
+ const re=/(?:^|\s)(\d{1,2})\.\s*([\s\S]{1,320}?)\s*\(\s*(\d{1,2})\s*mins?\.?\s*\)/gi;
+ let m;const found=[],seen=new Set();
+ while((m=re.exec(text))!==null){
+  const num=Number(m[1]);
+  let title=m[2].replace(/\s+/g,' ').trim();
+  title=title.replace(/^(?:Canción\s+\d+\s+y\s+oración\s+)?/i,'');
+  title=title.replace(/^\d{4}\s*[|—-]\s*/,'').trim();
+  title=title.replace(/\s+(?:DE CASA EN CASA|PREDICACIÓN INFORMAL|PREDICACIÓN PÚBLICA|ANÁLISIS CON EL AUDITORIO|ESCENIFICACIÓN|DISCURSO\.).*$/i,'').trim();
+  if(!title||/^(?:PALABRAS DE INTRODUCCIÓN|PALABRAS DE CONCLUSIÓN|CANCIÓN|ORACIÓN)/i.test(title))continue;
+  // Detectar la última cabecera de sección antes de la asignación en el texto JWPUB.
+  const before=text.slice(0,m.index).toLocaleUpperCase('es');
+  const sectionHeaders=['TESOROS DE LA BIBLIA','SEAMOS MEJORES MAESTROS','NUESTRA VIDA CRISTIANA'];
+  let section='',last=-1;
+  for(const header of sectionHeaders){const pos=before.lastIndexOf(header);if(pos>last){last=pos;section=header;}}
+  if(!section) section=num<=3?'TESOROS DE LA BIBLIA':num<=7?'SEAMOS MEJORES MAESTROS':'NUESTRA VIDA CRISTIANA';
+  const key=num+'|'+title.toLowerCase();if(seen.has(key))continue;seen.add(key);
+  found.push({num,section,title,duration:m[3]+' min',student:'',assistant:'',notes:''});
+ }
+ // Reconoce también la Parte 10 aunque el JWPUB inserte saltos o espacios entre el título y la duración.
+ const part10=/\b10\s*\.\s*Estudio bíblico de la congregación\b[\s\S]{0,500}?\(\s*30\s*(?:mins?|minutos?)?\s*\)/i.exec(text);
+ if(part10 && !found.some(x=>/^Estudio bíblico de la congregación$/i.test(x.title.trim()))) {
+  found.push({num:10,section:'NUESTRA VIDA CRISTIANA',title:'Estudio bíblico de la congregación',duration:'30 min',student:'',assistant:'',notes:'wcg cap. 27'});
+ }
+ return found.sort((a,b)=>Number(a.num||0)-Number(b.num||0));
+}
+$('readJwpub').onclick=async()=>{
+ const file=$('jwpubFile').files[0];if(!file){$('status').textContent='Selecciona primero un archivo .jwpub.';return}
+ $('status').textContent='Abriendo el archivo JWPUB...';$('weekPickerWrap').classList.add('hidden');$('pubInfo').textContent='';$('rawText').value='';jwWeeks=[];
+ try{
+  if(!window.JSZip||!window.initSqlJs)throw new Error('No se pudieron cargar las bibliotecas necesarias. Comprueba tu conexión a internet y vuelve a intentarlo.');
+  const outer=await JSZip.loadAsync(await file.arrayBuffer());const manifestFile=outer.file('manifest.json'),contentsFile=outer.file('contents');if(!manifestFile||!contentsFile)throw new Error('El archivo no tiene la estructura JWPUB esperada.');
+  const manifest=JSON.parse(await manifestFile.async('string'));const innerBytes=await contentsFile.async('uint8array');const inner=await JSZip.loadAsync(innerBytes);
+  const dbName=manifest.publication?.fileName;if(!dbName||!inner.file(dbName))throw new Error('No se encontró la base de datos indicada en manifest.json.');
+  const SQL=await initSqlJs({locateFile:f=>'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/'+f});const database=new SQL.Database(await inner.file(dbName).async('uint8array'));
+  const pub=database.exec('SELECT MepsLanguageIndex, Symbol, Year, IssueTagNumber, Title FROM Publication LIMIT 1');if(!pub.length||!pub[0].values.length)throw new Error('No se encontró la información de la publicación.');
+  const [lang,symbol,year,issueTag,pubTitle]=pub[0].values[0];const card=`${lang}_${symbol}_${year}${issueTag&&String(issueTag)!=='0'?'_'+issueTag:''}`;
+  const digest=await sha256(new TextEncoder().encode(card));const mask=bytesFromHex(JWPUB_MASK);const material=digest.map((v,i)=>v^mask[i]);const key=material.slice(0,16),iv=material.slice(16,32);
+  const docs=database.exec("SELECT DocumentId, Title, Subtitle, Content, Class FROM Document WHERE Content IS NOT NULL ORDER BY DocumentId");if(!docs.length)throw new Error('La base de datos no contiene documentos.');
+  const rows=docs[0].values;let decoded=0;
+  for(const row of rows){const [id,title,subtitle,content,cls]=row;if(!content||!title)continue;try{const html=await decryptJwContent(content,key,iv);const text=htmlToText(html);if(text) {decoded++;if(cls==='106'||/^\d{1,2}.*de\s+(marzo|abril|mayo)/i.test(title)){jwWeeks.push({id,title,subtitle:subtitle||'',year:Number(year)||null,text,html});}}}catch(err){if(cls==='106')throw new Error('No se pudo descifrar la semana «'+title+'»: '+err.message)}}
+  database.close();if(!jwWeeks.length)throw new Error('Se abrió la base de datos, pero no se encontraron documentos semanales con contenido legible.');
+  $('pubInfo').textContent=`Publicación: ${pubTitle}. Documentos descifrados: ${decoded}. Semanas disponibles: ${jwWeeks.length}.`;
+  $('weekPicker').innerHTML=jwWeeks.map((w,i)=>`<option value="${i}">${esc(w.title)}${w.subtitle?' · '+esc(w.subtitle):''}</option>`).join('');$('weekPickerWrap').classList.remove('hidden');selectedWeek=0;$('rawText').value=jwWeeks[0].text;$('status').textContent=`Lectura terminada. Se encontraron ${jwWeeks.length} semanas. Selecciona una y pulsa «Cargar esta semana».`;
+  $('weekPicker').onchange=()=>{$('rawText').value=jwWeeks[Number($('weekPicker').value)]?.text||''};
+ }catch(e){$('status').textContent='No se pudo importar el JWPUB: '+e.message}
+};
+$('clearJwpub').onclick=()=>{$('jwpubFile').value='';$('rawText').value='';$('status').textContent='';$('pubInfo').textContent='';$('weekPickerWrap').classList.add('hidden');jwWeeks=[];selectedWeek=null};
+
+function extractWeekSongs(week){
+ const source=String(week?.html||week?.text||'');
+ const doc=new DOMParser().parseFromString(source,'text/html');
+ const text=(doc.body?.textContent||source)
+   .replace(/\u00a0/g,' ')
+   .replace(/&nbsp;/gi,' ')
+   .replace(/\s+/g,' ');
+ const matches=[...text.matchAll(/\bCanción\s+(?:n[uú]m(?:ero)?\.?\s*)?(\d{1,3})\b/gi)];
+ const nums=matches.map(m=>m[1]);
+ return {
+  opening:nums[0]||'',
+  middle:nums.length>=2?nums[1]:'',
+  closing:nums.length>=3?nums[nums.length-1]:''
+ };
+}
+function meetingDateFromWeek(week, weekday){
+ const months={enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,julio:6,agosto:7,septiembre:8,setiembre:8,octubre:9,noviembre:10,diciembre:11};
+ const source=String(week?.title||'').toLocaleLowerCase('es').replace(/[–—]/g,'-');
+ const match=source.match(/(\d{1,2})\s*-\s*(\d{1,2})\s+de\s+([a-záéíóúñ]+)/i)||source.match(/(\d{1,2})\s+de\s+([a-záéíóúñ]+)\s*-\s*(\d{1,2})\s+de\s+([a-záéíóúñ]+)/i);
+ if(!match)return '';
+ let startDay,endDay,monthName;
+ if(match.length===4){startDay=Number(match[1]);endDay=Number(match[2]);monthName=match[3].normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+ else {startDay=Number(match[1]);monthName=match[2].normalize('NFD').replace(/[\u0300-\u036f]/g,'');endDay=Number(match[3]);}
+ const month=months[monthName];if(month===undefined)return '';
+ const yearMatch=source.match(/\b(20\d{2})\b/)||String(week.subtitle||'').match(/\b(20\d{2})\b/);
+ const year=yearMatch?Number(yearMatch[1]):Number(week.year);
+ if(!year||!startDay||!endDay)return '';
+ const wanted=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'].indexOf(String(weekday||'').toLocaleLowerCase('es'));
+ if(wanted<0)return '';
+ const start=new Date(Date.UTC(year,month,startDay));
+ for(let offset=0;offset<=7;offset++){
+  const candidate=new Date(start.getTime()+offset*86400000);
+  if(candidate.getUTCMonth()===month&&candidate.getUTCDate()<=endDay&&candidate.getUTCDay()===wanted)
+   return `${candidate.getUTCFullYear()}-${String(candidate.getUTCMonth()+1).padStart(2,'0')}-${String(candidate.getUTCDate()).padStart(2,'0')}`;
+ }
+ return '';
+}
+$('loadWeek').onclick=()=>{
+ const i=Number($('weekPicker').value),week=jwWeeks[i];if(!week)return;
+ const found=parseJwWeek(week);
+ if(!found.length){alert('Se abrió la semana «'+week.title+'», pero no se detectaron asignaciones con duración. El texto se conserva arriba para revisar el formato.');return;}
+ const configuredDay=db.congregation?.meetingWeekday||$('congMeetingDay').value;
+ const calculatedDate=meetingDateFromWeek(week,configuredDay);
+ // Establecer primero la fecha; la clasificación especial depende de la fecha de reunión.
+ $('meetingDate').value=calculatedDate||'';
+ $('meetingDay').value=week.title;
+ $('weekTheme').value=week.subtitle||'';
+ parts=found.map((x,index)=>({...x,num:Number(x.num)||index+1,id:crypto.randomUUID()}));
+ parts=normalizeProgramParts({date:$('meetingDate').value,parts});
+ renderParts();
+ const songs=extractWeekSongs(week);
+ $('songOpening').value=songs.opening;$('songMiddle').value=songs.middle;$('songClosing').value=songs.closing;
+ showTab('programa');
+ alert(`Se cargaron ${found.length} asignaciones de ${week.title}.${calculatedDate?' Fecha de reunión calculada: '+calculatedDate+'.':' Para calcular la fecha, configura el día de reunión en «Datos de congregación» y vuelve a cargar la semana.'} Revisa las secciones, títulos y duraciones antes de guardar.`);
+};
+$('addPart').onclick=()=>addPart();
+$('saveCong').onclick=()=>{db.congregation={...db.congregation,name:$('congName').value,number:$('congNumber').value,meetingWeekday:$('congMeetingDay').value,coordinator:$('coordinator').value};persist();alert('Datos de congregación guardados.')};
+function savedProgramLabel(p){
+ const date=p.date?new Date(p.date+'T12:00:00').toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}):'Sin fecha';
+ return `${p.day||date} · ${p.theme||'Sin tema'}${p.date?' · '+date:''}`;
+}
+function refreshSavedProgramOptions(){
+ const select=$('savedProgramSelect');if(!select)return;
+ const list=(db.programs||[]).map((p,i)=>({...p,_index:i})).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ select.innerHTML='<option value="">Selecciona una semana</option>'+list.map(p=>`<option value="${p._index}">${esc(savedProgramLabel(p))}</option>`).join('');
+ $('savedProgramSearchStatus').textContent=list.length?`Se encontraron ${list.length} semana(s) guardada(s) en este perfil.`:'No hay programas guardados en este perfil.';
+}
+$('searchSavedProgram').onclick=()=>{$('savedProgramSearchPanel').classList.remove('hidden');refreshSavedProgramOptions();};
+$('cancelSavedProgramSearch').onclick=()=>$('savedProgramSearchPanel').classList.add('hidden');
+$('loadSavedProgram').onclick=()=>{
+ const index=$('savedProgramSelect').value;
+ if(index===''){alert('Selecciona primero una semana guardada.');return;}
+ const p=(db.programs||[])[Number(index)];if(!p){alert('No se encontró ese programa guardado. Actualiza la búsqueda.');refreshSavedProgramOptions();return;}
+ $('meetingDate').value=p.date||'';$('meetingDay').value=p.day||'';$('weekTheme').value=p.theme||'';
+ fillPrintMeta(p.meta||{});
+ parts=(Array.isArray(p.parts)?p.parts:[]).map((x,i)=>({...x,num:Number(x.num)||i+1,id:x.id||crypto.randomUUID()}));
+ parts=normalizeProgramParts({date:p.date,day:p.day,parts});renderParts();
+ $('savedProgramSearchStatus').textContent='Programa cargado. Modifica los campos y pulsa «Guardar programa» para actualizar la semana guardada.';
+ $('savedProgramSearchPanel').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'});
+};
+
+$('saveProgram').onclick=()=>{
+ const p={date:$('meetingDate').value,day:$('meetingDay').value,theme:$('weekTheme').value,meta:readPrintMeta(),parts:normalizeProgramParts({date:$('meetingDate').value,day:$('meetingDay').value,parts})};
+ db.programs=db.programs||[];
+ let i=db.programs.findIndex(x=>x.date===p.date&&p.date);
+ if(i>=0)db.programs[i]=p;else db.programs.push(p);
+ persist();
+ refreshSavedProgramOptions();
+ // Mantener en pantalla los mismos datos que acaba de guardar el tablero mensual.
+ alert('Programa guardado. El Programa semanal y el Tablero mensual utilizan el mismo registro y conservan los nombres y las asignaciones.');
+};
+
+let editingPublisherId=null;
+function selectedPublisherFunctions(){
+ return [...document.querySelectorAll('[data-pub-function]:checked')].map(x=>x.value);
+}
+function syncAllFunctionsCheckbox(){
+ const items=[...document.querySelectorAll('[data-pub-function]')];
+ const all=$('[data-pub-all]');
+ if(all)all.checked=items.length>0&&items.every(x=>x.checked);
+}
+function setPublisherFunctions(values){
+ let list=Array.isArray(values)?values:String(values||'').split(',').map(x=>x.trim()).filter(Boolean);
+ list=list.map(x=>x==='Lector'?'Lectura de la Biblia':x==='Conductor/Lector'?'Lector del Libro':x);
+ document.querySelectorAll('[data-pub-function]').forEach(x=>x.checked=list.includes(x.value));
+ syncAllFunctionsCheckbox();
+}
+document.querySelector('[data-pub-all]').addEventListener('change',e=>{
+ document.querySelectorAll('[data-pub-function]').forEach(x=>x.checked=e.target.checked);
+});
+document.querySelectorAll('[data-pub-function]').forEach(x=>x.addEventListener('change',syncAllFunctionsCheckbox));
+function clearPublisherForm(){
+ ['pubName','pubGroup','pubNotes','pubEditId'].forEach(id=>$(id).value='');
+ setPublisherFunctions([]);
+ editingPublisherId=null;$('savePublisher').textContent='Guardar publicador';
+}
+function renderPublishers(){
+ const q=($('pubSearch').value||'').trim().toLowerCase(),g=($('pubFilterGroup').value||'').trim().toLowerCase();
+ const arr=(db.publishers||[]).filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!g||(p.group||'').toLowerCase().includes(g))).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+ $('publisherList').innerHTML=arr.length?`<table class="board-table"><thead><tr><th>Publicador</th><th>Grupo</th><th>Funciones</th><th>Observaciones</th><th class="no-print">Acciones</th></tr></thead><tbody>${arr.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.group||'')}</td><td>${esc((Array.isArray(p.functions)?p.functions:String(p.functions||'').split(',').filter(Boolean)).join(', '))}</td><td>${esc(p.notes||'')}</td><td class="no-print"><button class="btn secondary" data-edit-pub="${p.id}">Editar</button> <button class="btn danger" data-del-pub="${p.id}">Eliminar</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">No hay publicadores registrados.</p>';
+ $('publisherList').querySelectorAll('[data-edit-pub]').forEach(b=>b.onclick=()=>{const p=db.publishers.find(x=>x.id===b.dataset.editPub);if(!p)return;$('pubName').value=p.name;$('pubGroup').value=p.group||'';setPublisherFunctions(p.functions);$('pubNotes').value=p.notes||'';$('pubEditId').value=p.id;editingPublisherId=p.id;$('savePublisher').textContent='Guardar cambios';window.scrollTo({top:0,behavior:'smooth'});});
+ $('publisherList').querySelectorAll('[data-del-pub]').forEach(b=>b.onclick=()=>{const p=db.publishers.find(x=>x.id===b.dataset.delPub);if(!p)return;if(confirm('¿Eliminar a '+p.name+' de la lista de publicadores?')){db.publishers=db.publishers.filter(x=>x.id!==p.id);persist();renderPublishers();refreshPublisherOptions();if(parts.length)renderParts();}});
+}
+function refreshPublisherOptions(){
+ $('publisherNames').innerHTML=(db.publishers||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(p=>`<option value="${esc(p.name)}">`).join('');
+}
+$('savePublisher').onclick=()=>{
+ const name=$('pubName').value.trim();if(!name){alert('Escribe el nombre del publicador.');$('pubName').focus();return;}
+ const item={id:editingPublisherId||crypto.randomUUID(),name,group:$('pubGroup').value.trim(),functions:selectedPublisherFunctions(),notes:$('pubNotes').value.trim()};
+ db.publishers=db.publishers||[];const i=db.publishers.findIndex(x=>x.id===item.id);if(i>=0)db.publishers[i]=item;else db.publishers.push(item);
+ persist();clearPublisherForm();renderPublishers();refreshPublisherOptions();if(parts.length)renderParts();alert('Publicador guardado correctamente.');
+};
+$('cancelPublisher').onclick=clearPublisherForm;
+$('pubSearch').oninput=renderPublishers;$('pubFilterGroup').oninput=renderPublishers;
+refreshPublisherOptions();renderPublishers();if(parts.length)renderParts();
+
+function monthLabel(v){if(!v)return 'Programación mensual';const [y,m]=v.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('es',{month:'long',year:'numeric'});}
+// Una sola fuente de datos: el tablero muestra exactamente las partes guardadas en Programa semanal.
+// Migración puntual del programa del 24/02/2027: incorpora la Parte 10 al registro guardado,
+// no como una fila inventada únicamente durante la impresión.
+function migrateSavedPrograms(){
+ let changed=false;
+ (db.programs||[]).forEach(p=>{
+  const normalized=normalizeProgramParts({date:p.date,day:p.day,parts:p.parts});
+  if(JSON.stringify(normalized)!==JSON.stringify(p.parts||[])){p.parts=normalized;changed=true;}
+  if(p.date==='2027-02-24'){
+   p.parts=p.parts||[];
+   if(!p.parts.some(x=>/Estudio bíblico de la congregación/i.test(x.title||''))){
+    p.parts.push({section:'NUESTRA VIDA CRISTIANA',title:'Estudio bíblico de la congregación',duration:'30 min',student:'',assistant:'',notes:'wcg cap. 27'});
+    changed=true;
+   }
+  }
+ });
+ if(changed)persist();
+}
+migrateSavedPrograms();
+function boardPrograms(){
+ const month=$('boardMonth').value;if(!month)return [];
+ return (db.programs||[]).map((p,i)=>({...p,parts:normalizeProgramParts({date:p.date,day:p.day,parts:p.parts}),_dbIndex:i}))
+  .filter(p=>(p.date||'').startsWith(month))
+  .sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+}
+function boardInput(p,key,value,kind='text',partIndex=''){return `<input class="board-edit" type="${kind}" value="${esc(value||'')}" data-board-index="${p._dbIndex}" data-board-key="${key}" ${partIndex!==''?`data-part-index="${partIndex}"`:''} aria-label="Editar nombre de publicador: ${esc(key)}" title="Editar nombre del publicador">`; }
+function boardText(value){return `<span class="board-static">${esc(value||'')}</span>`;}
+function boardWeekDateLabel(dateValue){
+ const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dateValue||'');
+ if(!match)return dateValue||'';
+ const year=Number(match[1]),monthIndex=Number(match[2])-1,day=Number(match[3]);
+ const first=Math.floor((day-1)/7)*7+1;
+ const lastDay=new Date(year,monthIndex+1,0).getDate();
+ const last=Math.min(first+6,lastDay);
+ const monthName=new Date(year,monthIndex,1).toLocaleDateString('es',{month:'long'});
+ return `${first}-${last} de ${monthName}`;
+}
+function boardWeekMarkup(p){
+ const m=p.meta||{}, ps=p.parts||[], groups=[
+  {name:'TESOROS DE LA BIBLIA',color:'#28717a',symbol:'♢'},
+  {name:'SEAMOS MEJORES MAESTROS',color:'#c18a3d',symbol:'♧'},
+  {name:'NUESTRA VIDA CRISTIANA',color:'#96302f',symbol:'♙'}
+ ];
+ const field=(label,value,key,partIndex='')=>`<span class="bfield"><b>${label}</b>${boardInput(p,key,value,'text',partIndex)}</span>`;
+ const numbered=ps.map((x,i)=>({...x,num:Number(x.num)||i+1,_partIndex:i}));
+ const middleSong=`<div class="bpmiddle">Canción ${boardText(m.songMiddle||'')}</div>`;
+ const groupsHtml=groups.map((g,gi)=>{const items=numbered.filter(x=>x.section===g.name);if(!items.length)return '';const section=`<section class="bpgroup"><div class="bpgh"><span class="bpicon" style="background:${g.color}">${g.symbol}</span><b style="color:${g.color}">${g.name}</b></div>${items.map(x=>`<div class="bpitem"><div class="bpdesc"><span class="bpdot" style="background:${g.color}"></span><b>${x.num}. ${boardText(x.title)} (${boardText(x.duration)})</b></div>${((/NUESTRA VIDA CRISTIANA/i.test(x.section)&&/Estudio bíblico/i.test(x.title))?`<div class="broles">${field('Conductor:',m.conductor||'','meta.conductor')}${field('Lector:',m.reader||'','meta.reader')}</div>`:`<div class="broles">${field((/TESOROS DE LA BIBLIA/i.test(x.section)&&/Lectura de la Biblia/i.test(x.title)||/SEAMOS MEJORES MAESTROS/i.test(x.section))?'Estudiante:':'',x.student||'','student',x._partIndex)}${x.assistant?field('Ayudante:',x.assistant,'assistant',x._partIndex):''}</div>`)}</div>`).join('')}</section>`;return (gi===2?middleSong:'')+section;}).join('');
+ const other=numbered.filter(x=>!groups.some(g=>g.name===x.section));
+ return `<article class="board-week"><div class="bphead"><div><b>${boardText(boardWeekDateLabel(p.date))}</b> | ${boardText(p.theme||'')}<div class="bpline">Canción ${boardText(m.songOpening||'')}</div><div class="bpline">Palabras de introducción (1 mins.)</div></div><div class="bpheadfields">${field('Presidente:',m.president||'','meta.president')}${field('Oración:',m.openingPrayer||'','meta.openingPrayer')}</div></div>${groupsHtml}${other.map(x=>`<div class="bpitem"><div class="bpdesc"><span class="bpdot"></span><b>${x.num}. ${boardText(x.title)} (${boardText(x.duration)})</b></div>${field('Estudiante:',x.student||'','student',x._partIndex)}</div>`).join('')}<div class="bpclosing"><b>Palabras de conclusión (3 mins.) | Canción ${boardText(m.songClosing||'')}</b><div class="bclosing-prayer">${field('Oración:',m.closingPrayer||'','meta.closingPrayer')}</div></div></article>`;
+}
+function renderBoard(){const month=$('boardMonth').value,items=boardPrograms();if(!month){$('monthlyBoard').innerHTML='<p class="hint">Selecciona un mes para ver la programación.</p>';return;}if(!items.length){$('monthlyBoard').innerHTML='<div class="notice">No hay programas guardados para '+esc(monthLabel(month))+'. Guarda primero los programas semanales.</div>';return;}$('monthlyBoard').innerHTML=`<div class="board-month-title"><h3>${esc((db.congregation?.name||'CONGREGACIÓN').toUpperCase())}${db.congregation?.number?' · '+esc(db.congregation.number):''}</h3><p>PROGRAMACIÓN MENSUAL · ${esc(monthLabel(month).toUpperCase())}</p></div><div class="board-weeks">${items.map(boardWeekMarkup).join('')}</div>`;}
+$('monthlyBoard').addEventListener('change',e=>{const el=e.target.closest('[data-board-index]');if(!el)return;const p=db.programs[Number(el.dataset.boardIndex)];if(!p)return;const pi=el.dataset.partIndex,key=el.dataset.boardKey;if(pi!==undefined){p.parts=p.parts||[];if(!p.parts[Number(pi)])return;p.parts[Number(pi)][key]=el.value;}else if(key.startsWith('meta.')){p.meta=p.meta||{};p.meta[key.slice(5)]=el.value;}else p[key]=el.value;persist();renderBoard();});
+$('boardMonth').value=new Date().toISOString().slice(0,7);$('refreshBoard').onclick=renderBoard;$('boardMonth').onchange=renderBoard;
+
+function archiveMonthPrograms(){const month=$('archiveMonth').value;if(!month)return [];return (db.programs||[]).filter(p=>(p.date||'').startsWith(month)).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));}
+function savedWeekMarkup(p){
+ const m=p.meta||{}, ps=normalizeProgramParts({date:p.date,day:p.day,parts:p.parts}), groups=[
+  {name:'TESOROS DE LA BIBLIA',symbol:'♢',color:'#28717a'},
+  {name:'SEAMOS MEJORES MAESTROS',symbol:'♧',color:'#c18a3d'},
+  {name:'NUESTRA VIDA CRISTIANA',symbol:'♙',color:'#96302f'}
+ ];
+ const role=(label,value)=>`<div class="saved-role">${label?`<b>${label}</b> `:''}${esc(value||'')}</div>`;
+ const sections=groups.map(g=>{const items=ps.map((x,i)=>({...x,num:Number(x.num)||i+1})).filter(x=>x.section===g.name);if(!items.length)return '';return `<section class="saved-section"><h3 style="color:${g.color}"><span>${g.symbol}</span>${g.name}</h3>${items.map(x=>`<div class="saved-part"><div class="saved-part-name">${x.num}. ${esc(x.title)} (${esc(x.duration)})</div>${/Estudio bíblico de la congregación/i.test(x.title)?`<div>${role('Conductor:',m.conductor)}${role('Lector:',m.reader)}</div>`:`<div>${role((/Lectura de la Biblia/i.test(x.title)||g.name==='SEAMOS MEJORES MAESTROS')?'Estudiante:':'',x.student)}${x.assistant?role('Ayudante:',x.assistant):''}</div>`}</div>`).join('')}</section>`;}).join('');
+ return `<article class="saved-week"><div class="saved-week-head"><div><strong>${esc(boardWeekDateLabel(p.date))}</strong> | ${esc(p.theme||'')}<div class="sw-song">Canción ${esc(m.songOpening||'')}</div><div>Palabras de introducción (1 min.)</div></div><div class="saved-week-meta"><div><b>Presidente:</b> ${esc(m.president||'')}</div><div><b>Oración:</b> ${esc(m.openingPrayer||'')}</div></div></div>${sections}<div class="saved-week-foot"><span>Palabras de conclusión (3 mins.) | Canción ${esc(m.songClosing||'')}</span><span>Oración: ${esc(m.closingPrayer||'')}</span></div></article>`;
+}
+function renderArchive(){const month=$('archiveMonth')?.value;if(!month)return;const items=archiveMonthPrograms();$('savedMonthlyPrograms').innerHTML=items.length?`<div class="saved-month-title"><h3>${esc((db.congregation?.name||'').toUpperCase())}</h3><b>PROGRAMACIÓN MENSUAL · ${esc(monthLabel(month).toUpperCase())}</b></div>${items.map(savedWeekMarkup).join('')}`:'<div class="saved-empty">No hay semanas guardadas para este mes en este espacio de trabajo.</div>';}
+$('archiveMonth').value=$('boardMonth').value||new Date().toISOString().slice(0,7);$('refreshArchive').onclick=renderArchive;$('archiveMonth').onchange=renderArchive;
+$('printArchive').onclick=()=>{renderArchive();if(!archiveMonthPrograms().length){alert('No hay semanas guardadas para el mes seleccionado.');return;}const w=window.open('','_blank');if(!w){alert('Permite las ventanas emergentes para imprimir.');return;}w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Programación mensual guardada</title><style>*{box-sizing:border-box}body{font:11px/1.22 Arial,sans-serif;color:#202a36;margin:0;padding:0}.saved-month-title{text-align:center;margin:0 0 3mm;height:9mm}.saved-month-title h3{margin:0;font-size:13px}.saved-month-title b{font-size:11px}.saved-week{height:132mm;max-height:132mm;overflow:hidden;padding:2mm 1mm;margin:0;break-inside:avoid;page-break-inside:avoid;border:0;border-bottom:0}.saved-week:nth-of-type(2n+3){break-before:page;page-break-before:always}.saved-week-head{display:grid;grid-template-columns:1fr 220px;gap:10px;margin-bottom:7px}.saved-week-head strong{font-size:14px}.saved-week-meta{text-align:right}.saved-week-meta div{margin:2px 0}.sw-song{margin:4px 0}.saved-section{margin:7px 0}.saved-section h3{display:flex;align-items:center;gap:7px;margin:0 0 4px;font-size:13px}.saved-section h3 span{font-size:16px}.saved-part{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:8px;padding:2px 4px;align-items:center}.saved-part-name{font-weight:600}.saved-role{text-align:right}.saved-week-foot{display:flex;justify-content:space-between;gap:8px;margin-top:7px;padding-top:5px;border-top:1px solid #ccc;font-weight:600}@page{size:A4 portrait;margin:8mm}@media print{body{padding:0}.saved-week:nth-of-type(2n+3){break-before:page;page-break-before:always}}</style></head><body>${$('savedMonthlyPrograms').innerHTML}<script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`);w.document.close();};
+
+$('printBoard').onclick=()=>{renderBoard();if(!boardPrograms().length){alert('No hay programas guardados para el mes seleccionado.');return;}const html=$('monthlyBoard').innerHTML;const w=window.open('','_blank');if(!w){alert('Permite las ventanas emergentes para imprimir.');return;}w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tablero mensual</title><style>
+*{box-sizing:border-box}body{font: bold 8.8px/1.1 Arial,sans-serif;color:#171717;margin:0;padding:7mm}.board-month-title{text-align:center;margin:0 0 3mm}.board-month-title h3{font-size:12px;margin:0}.board-month-title p{font-size:10px;margin:2px 0}.board-weeks{display:block}.board-week{position:relative;padding:2mm 2mm 1mm;margin:0 0 1mm;height:130mm;min-height:130mm;max-height:130mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid}.board-week:nth-child(2n+3){break-before:page;page-break-before:always}.board-week:nth-of-type(even){border:0;border-radius:0;box-shadow:none}.board-edit{font:normal 9px Arial,sans-serif;line-height:1.1;padding:1px 2px;min-width:0;max-width:100%;height:17px;box-sizing:border-box}.bphead{display:grid;grid-template-columns:61% 39%;gap:4px;margin:0 2mm 3px}.bphead>div:first-child{padding-top:0}.bphead>div:first-child>.board-edit[type=date]{width:88px}.bphead>div:first-child>input[data-board-key=theme]{width:190px}.bpline{margin-top:3px}.bpheadfields{padding-top:0}.bfield{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-height:17px;color:#555;white-space:nowrap}.broles{display:flex;flex-direction:column;gap:2px;min-width:0}.broles .bfield{justify-content:flex-start;gap:5px}.bclosing-prayer{display:flex;align-items:center;min-width:28%;margin-left:8px}.bclosing-prayer .bfield{justify-content:flex-start;gap:5px;width:100%}.bpclosing> b{flex:1}.bfield b{font-size:9px}.bfield .board-edit{flex:1;width:1px}.bpgroup{margin:2px 0 3px}.bpgh{display:flex;align-items:center;gap:6px;margin:2px 0 3px}.bpgh>b{font-size:14px;letter-spacing:0}.bpicon{width:23px;height:23px;border-radius:3px;color:white;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:normal}.bpitem{display:grid;grid-template-columns:minmax(0,62%) minmax(0,38%);align-items:center;min-height:15px;gap:2px}.bpdesc{display:flex;align-items:center;gap:3px;padding-left:5px;min-width:0}.bpdesc>b{font-size:9px;display:flex;align-items:center;min-width:0;white-space:nowrap}.bpdesc .board-edit[data-board-key=title]{width:205px;flex:0 1 205px}.bpdesc .board-edit[data-board-key=duration]{width:48px;flex:0 0 48px}.bpdot{width:4px;height:4px;border-radius:50%;flex:none}.bpitem .bfield{min-height:14px}.bpmiddle{margin:2px 0 3px 5px}.bpclosing{display:flex;justify-content:space-between;align-items:center;gap:4px;margin:3px 0 0 5px}.bpclosing .bfield{min-width:35%}.bpclosing .bfield .board-edit{min-width:45px}.board-edit{border:0!important;border-bottom:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#171717!important;padding:0!important;height:auto!important;min-height:0!important;font:inherit!important;line-height:inherit!important;appearance:none!important;-webkit-appearance:none!important}.bfield{color:#171717}.bfield b{font-weight:700}.bpgroup{margin:3mm 0 4mm}.bpgh{margin:2mm 0 3mm}.bpgh>b{font-size:15px}.bpicon{border-radius:0}.bpitem{min-height:17px}.bpdesc{padding-left:6px}.bpdesc>b{white-space:normal}.bpmiddle{margin:3mm 0 4mm 6px;font-weight:700}.bpclosing{margin-top:4mm}.board-week{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}@page{size:A4 portrait;margin:7mm} @media print{body{padding:0}.board-month-title{margin:0 0 2mm}.board-week{height:130mm;min-height:130mm;max-height:none;margin:0 0 1mm;overflow:visible;break-inside:avoid;page-break-inside:avoid}.board-week:nth-child(2n+3){break-before:page;page-break-before:always}}
+</style></head><body>${html}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close();w.focus();};
+
+const metaFields=['songOpening','president','openingPrayer','songMiddle','conductor','reader','closingPrayer','songClosing'];
+function readPrintMeta(){const m={};metaFields.forEach(id=>m[id]=$(id)?.value||'');return m}
+function fillPrintMeta(m={}){metaFields.forEach(id=>{if($(id))$(id).value=m[id]||''})}
+function printField(label,value=''){return `<div class="pf"><span>${label||''}</span><i>${esc(value)}</i></div>`}
+function buildPrint(){
+ const m=readPrintMeta(), day=$('meetingDay').value||$('meetingDate').value||'Fecha de la reunión';
+ const groups=[
+  {name:'TESOROS DE LA BIBLIA',color:'#28717a',symbol:'◇',items:parts.filter(p=>/TESOROS DE LA BIBLIA/i.test(p.section))},
+  {name:'SEAMOS MEJORES MAESTROS',color:'#c18a3d',symbol:'♧',items:parts.filter(p=>/SEAMOS MEJORES MAESTROS/i.test(p.section))},
+  {name:'NUESTRA VIDA CRISTIANA',color:'#96302f',symbol:'♙',items:parts.filter(p=>/NUESTRA VIDA CRISTIANA/i.test(p.section))}
+ ];
+ const numbered=parts.map((p,i)=>({...p,num:i+1}));
+ const groupHtml=groups.map(g=>{
+  const items=numbered.filter(p=>g.name===p.section);
+  if(!items.length)return '';
+  return `<section class="pgroup"><div class="pgh"><span class="pgicon" style="background:${g.color}">${g.symbol}</span><b style="color:${g.color}">${g.name}</b></div>${items.map(p=>`<div class="pitem"><div class="pdesc"><span class="dot" style="background:${g.color}"></span><b>${p.num}. ${esc(p.title)} (${esc(p.duration).replace(/\s*min(?:utos?)?/i,' mins.')})</b></div>${(/NUESTRA VIDA CRISTIANA/i.test(p.section)&&/Estudio bíblico/i.test(p.title))?printField('Conductor:',m.conductor)+printField('Lector:',m.reader):`<div class="proles">${printField((/TESOROS DE LA BIBLIA/i.test(p.section)&&/Lectura de la Biblia/i.test(p.title)||/SEAMOS MEJORES MAESTROS/i.test(p.section))?'Estudiante:':'',p.student)}${p.assistant?printField('Ayudante:',p.assistant):''}</div>`}</div>`).join('')}</section>`;
+ }).join('');
+ const other=numbered.filter(p=>!groups.some(g=>g.items.includes(p)));
+ return `<div class="official-sheet">
+ <div class="phead"><div><b>${esc(day)}${$('weekTheme').value?' | '+esc($('weekTheme').value):''}</b><div class="fixedline">Canción ${esc(m.songOpening||'_____')}</div><div class="fixedline">Palabras de introducción (1 mins.)</div></div><div class="pheadfields">${printField('Presidente:',m.president)}${printField('Oración:',m.openingPrayer)}</div></div>
+ <div class="pbody"><div class="pleft">${groupHtml}${other.length?`<section class="pgroup">${other.map(p=>`<div class="pitem"><div class="pdesc"><span class="dot"></span><b>${p.num}. ${esc(p.title)} (${esc(p.duration)})</b></div>${printField('Estudiante:',p.student)}</div>`).join('')}</section>`:''}<div class="fixedline middle-song">Canción ${esc(m.songMiddle||'_____')}</div><div class="pitem closingline"><div class="pdesc">Palabras de conclusión (3 mins.) | Canción ${esc(m.songClosing||'_____')}</div>${printField('Oración:',m.closingPrayer)}</div></div></div>
+ </div>`;
+}
+$('officialView').onclick=()=>{view='official';alert('Se usará el encabezado de programa formal al imprimir.')};
+$('customView').onclick=()=>{view='custom';alert('Se usará el encabezado personalizado al imprimir.')};
+$('printProgram').onclick=()=>{const w=window.open('','_blank');if(!w){alert('Permite las ventanas emergentes para imprimir.');return}w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Programa Vida y Ministerio</title><style>
+*{box-sizing:border-box}body{font: bold 13.5px/1.35 Arial,sans-serif;color:#171717;margin:0;padding:8mm}.official-sheet{width:100%;min-height:180mm}.phead{display:grid;grid-template-columns:68% 32%;gap:12px;margin:0 4mm 10px 4mm}.phead>div:first-child{padding-top:2mm}.fixedline{margin-top:16px}.pheadfields{padding-top:0}.pf{display:flex;align-items:center;gap:8px;min-height:39px;margin:0 0 8px;color:#666;font-size:14px}.pf span{min-width:110px;text-align:right;white-space:nowrap}.pf i{display:block;flex:1;height:31px;border:1px solid #999;border-radius:5px;font-style:normal;padding:5px 8px;color:#222;font-weight:normal}.pbody{display:block}.pleft{padding-left:0}.pgroup{margin:7px 0 8px}.pgh{display:flex;align-items:center;gap:14px;margin:7px 0 9px}.pgh b{font-size:25px;letter-spacing:.2px}.pgicon{width:54px;height:54px;border-radius:6px;color:white;display:flex;align-items:center;justify-content:center;font-size:37px;font-weight:normal}.pitem{display:grid;grid-template-columns:minmax(0,70%) minmax(0,30%);align-items:center;min-height:39px;gap:8px}.pdesc{display:flex;align-items:center;gap:7px;padding-left:18px}.dot{width:9px;height:9px;border-radius:50%;background:#28717a;flex:none}.proles{display:flex;flex-direction:column;gap:2px}.proles .pf{margin:0;min-height:26px}.proles .pf i{height:24px}.pitem .pf{margin:0;min-height:37px}.pitem .pf span{min-width:112px}.pitem .pf i{height:31px}.closingline{margin-top:8px}.middle-song{margin:6px 0 10px 18px}.closingline{margin:12px 0 0 18px}.pgroup:nth-child(2){margin-top:9px}.pgroup:nth-child(3){margin-top:10px}@page{size:A4 landscape;margin:9mm} @media print{body{padding:0}.official-sheet{min-height:0}}
+</style></head><body>${buildPrint()}<script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`);w.document.close();w.focus()};
+$('exportJson').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-vida-ministerio.json';a.click();URL.revokeObjectURL(a.href)};
+$('importJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d!=='object'||!('programs'in d||'weekendPrograms'in d||'congregation'in d))throw Error('Formato no reconocido');if(!confirm('La importación reemplazará los datos guardados en este navegador. ¿Continuar?'))return;db=d;persist();$('congName').value=db.congregation?.name||'';$('congNumber').value=db.congregation?.number||'';$('coordinator').value=db.congregation?.coordinator||'';$('congMeetingDay').value=db.congregation?.meetingWeekday||'';alert('Respaldo importado.')}catch(err){alert('No se pudo importar: '+err.message)}e.target.value=''};
+$('congName').value=db.congregation?.name||'';$('congNumber').value=db.congregation?.number||'';$('coordinator').value=db.congregation?.coordinator||'';$('congMeetingDay').value=db.congregation?.meetingWeekday||'';
+if(!parts.length)defaults.forEach(([section,title,duration])=>addPart({section,title,duration,student:'',assistant:'',notes:''}));
+
+// Programador independiente para la reunión del fin de semana.
+$('inspectWeekendJwpub').onclick=async()=>{const file=$('weekendJwpubFile').files[0];if(!file){$('weekendJwpubStatus').textContent='Selecciona primero un archivo .jwpub.';return;}try{if(!window.JSZip)throw new Error('No se pudo cargar la biblioteca JSZip.');const zip=await JSZip.loadAsync(await file.arrayBuffer());const manifestFile=zip.file('manifest.json');if(!manifestFile)throw new Error('El archivo no contiene manifest.json y no parece ser un JWPUB válido.');const manifest=JSON.parse(await manifestFile.async('string'));const publication=manifest.publication||{};$('weekendJwpubStatus').textContent='Archivo JWPUB válido: '+(publication.title||file.name)+'. Archivo verificado; los datos del discurso y de La Atalaya deben completarse en sus secciones.';}catch(err){$('weekendJwpubStatus').textContent='No se pudo verificar el archivo: '+err.message;}};
+$('clearWeekendJwpub').onclick=()=>{$('weekendJwpubFile').value='';$('weekendJwpubStatus').textContent='';};
+$('weekendSaveSpeech').onclick=()=>{$('weekendSave').click();};
+$('weekendSaveWatchtower').onclick=()=>{$('weekendSave').click();};
+
+const weekendFields=['weekendDate','weekendTime','weekendTheme','weekendSpeaker','weekendCongregation','weekendChairman','weekendOpeningPrayer','weekendWatchtowerTitle','weekendConductor','weekendReader','weekendOpeningSong','weekendClosingSong','weekendClosingPrayer','weekendNotes'];
+let editingWeekendId=null;
+function weekendList(){db.weekendPrograms=Array.isArray(db.weekendPrograms)?db.weekendPrograms:[];return db.weekendPrograms;}
+function readWeekendForm(){const p={id:editingWeekendId||crypto.randomUUID()};weekendFields.forEach(id=>p[id.replace('weekend','').replace(/^./,c=>c.toLowerCase())]=$(id).value.trim());return p;}
+function fillWeekendForm(p={}){weekendFields.forEach(id=>{const key=id.replace('weekend','').replace(/^./,c=>c.toLowerCase());$(id).value=p[key]||'';});editingWeekendId=p.id||null;}
+function refreshWeekendSelect(){const list=weekendList().slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));$('weekendSavedSelect').innerHTML='<option value="">Selecciona una fecha</option>'+list.map(p=>`<option value="${esc(p.id)}">${esc(p.date||'Sin fecha')} · ${esc(p.theme||'Sin tema')}</option>`).join('');}
+function weekendCard(p){return `<article class="weekend-record"><h3>${esc(p.date||'Sin fecha')} · ${esc(p.theme||'Discurso público')}</h3><p><b>Orador:</b> ${esc(p.speaker||'—')} ${p.congregation?'('+esc(p.congregation)+')':''}</p><p><b>Presidente:</b> ${esc(p.chairman||'—')} · <b>Horario:</b> ${esc(p.time||'—')}</p><p><b>La Atalaya:</b> ${esc(p.watchtowerTitle||'—')}</p><div class="actions no-print"><button class="btn secondary" data-weekend-edit="${esc(p.id)}">Editar</button><button class="btn danger" data-weekend-delete="${esc(p.id)}">Eliminar</button></div></article>`;}
+function renderWeekendArchive(){const month=$('weekendArchiveMonth').value;const list=weekendList().filter(p=>!month||(p.date||'').startsWith(month)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));$('weekendArchiveList').innerHTML=list.length?list.map(weekendCard).join(''):'<div class="saved-empty">No hay programas del fin de semana para el mes seleccionado.</div>';document.querySelectorAll('[data-weekend-edit]').forEach(b=>b.onclick=()=>{const p=weekendList().find(x=>x.id===b.dataset.weekendEdit);if(p){fillWeekendForm(p);showTab('finSemana');}});document.querySelectorAll('[data-weekend-delete]').forEach(b=>b.onclick=()=>{if(confirm('¿Eliminar este programa del fin de semana?')){db.weekendPrograms=weekendList().filter(x=>x.id!==b.dataset.weekendDelete);persist();renderWeekendArchive();refreshWeekendSelect();}});}
+$('weekendSave').onclick=()=>{const p=readWeekendForm();if(!p.date){alert('Selecciona la fecha de la reunión.');$('weekendDate').focus();return;}const list=weekendList();const i=list.findIndex(x=>x.id===p.id);if(i>=0)list[i]=p;else list.push(p);persist();editingWeekendId=p.id;refreshWeekendSelect();$('weekendStatus').textContent='Programa del fin de semana guardado correctamente.';};
+$('weekendLoad').onclick=()=>{const id=$('weekendSavedSelect').value;const p=weekendList().find(x=>x.id===id);if(!p){alert('Selecciona un programa guardado.');return;}fillWeekendForm(p);$('weekendStatus').textContent='Programa cargado para modificar.';};
+$('weekendNew').onclick=()=>{fillWeekendForm({});$('weekendStatus').textContent='Nuevo programa listo.';};
+$('weekendRefresh').onclick=renderWeekendArchive;$('weekendArchiveMonth').onchange=renderWeekendArchive;
+$('weekendPrint').onclick=()=>{const p=readWeekendForm();if(!p.date){alert('Selecciona la fecha antes de imprimir.');return;}const html=`<h1>Reunión del fin de semana</h1><h2>${esc(p.date)} · ${esc(p.theme)}</h2><p><b>Horario:</b> ${esc(p.time)}</p><h3>Discurso público</h3><p><b>Orador:</b> ${esc(p.speaker)} · ${esc(p.congregation)}</p><p><b>Presidente:</b> ${esc(p.chairman)} · <b>Oración inicial:</b> ${esc(p.openingPrayer)}</p><h3>Estudio de La Atalaya</h3><p><b>Artículo:</b> ${esc(p.watchtowerTitle)}</p><p><b>Conductor:</b> ${esc(p.conductor)} · <b>Lector:</b> ${esc(p.reader)}</p><p><b>Canciones:</b> ${esc(p.openingSong)} / ${esc(p.closingSong)}</p><p><b>Oración final:</b> ${esc(p.closingPrayer)}</p><p><b>Observaciones:</b> ${esc(p.notes)}</p>`;const w=window.open('','_blank');if(!w){alert('Permite las ventanas emergentes para imprimir.');return;}w.document.write('<!doctype html><html lang="es"><meta charset="utf-8"><title>Reunión del fin de semana</title><style>body{font:14px Arial;max-width:850px;margin:35px auto;color:#243247}h1,h2,h3{color:#17365d}p{padding:7px;border-bottom:1px solid #ddd}</style><body>'+html+'<script>window.onload=()=>window.print()<\/script></body></html>');w.document.close();};
+$('weekendArchivePrint').onclick=()=>{renderWeekendArchive();const content=$('weekendArchiveList').innerHTML;if(!weekendList().length){alert('No hay programas guardados.');return;}const w=window.open('','_blank');if(!w){alert('Permite las ventanas emergentes para imprimir.');return;}w.document.write('<!doctype html><html lang="es"><meta charset="utf-8"><title>Programación fin de semana</title><style>body{font:13px Arial;color:#243247}.weekend-record{padding:14px;border-bottom:1px solid #ccc;break-inside:avoid}h3{color:#17365d}</style><body><h1>Programación mensual · Fin de semana</h1>'+content+'<script>window.onload=()=>window.print()<\/script></body></html>');w.document.close();};
+$('weekendArchiveMonth').value=new Date().toISOString().slice(0,7);refreshWeekendSelect();
+
+// Firebase: cada administrador trabaja en su propio espacio de datos.
+const firebaseConfig = {
+  apiKey: "AIzaSyAP7kbAAZ0CtxQVq9pUTVoM7XA6NUPsX24",
+  authDomain: "vida-y-ministerio-e1be6.firebaseapp.com",
+  projectId: "vida-y-ministerio-e1be6",
+  storageBucket: "vida-y-ministerio-e1be6.firebasestorage.app",
+  messagingSenderId: "612800134564",
+  appId: "1:612800134564:web:f37118f0f8a31c9d5d1531",
+  measurementId: "G-9B6L5NNGJE"
+};
+const ADMIN_UIDS=['63PEiJPNIpXZ19jp0CLztQlaG7G2','rpOikJVvI2M8cxtLoxoncRFDGJs2'];
+const ORIGINAL_ADMIN_UID='63PEiJPNIpXZ19jp0CLztQlaG7G2';
+function isAdminUser(user){return !!user && ADMIN_UIDS.includes(user.uid);}
+let cloudReady=false, cloudWriting=false, stopCloudListener=null, cloudRevision=0;
+let activeWorkspaceRef=null, activeWorkspaceId='';
+const authStatus=$('authStatus');
+function setAuthMessage(message){authStatus.textContent=message||'';}
+function emptyWorkspace(){return {congregation:{},programs:[],weekendPrograms:[],publishers:[]};}
+function workspaceRefFor(user){
+ return firebase.firestore().collection('vidaMinisterio').doc('workspaces').collection('users').doc(user.uid);
+}
+function setReadOnlyMode(readOnly){
+ document.body.classList.toggle('readonly',readOnly);
+ document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',readOnly));
+ document.querySelectorAll('[data-edit-pub],[data-del-pub],[data-remove],[data-weekend-edit],[data-weekend-delete]').forEach(el=>el.classList.toggle('hidden',readOnly));
+ document.querySelectorAll('input,textarea,select').forEach(el=>{
+   if(['boardMonth','pubSearch','pubFilterGroup','loginEmail','loginPassword'].includes(el.id))return;
+   if(readOnly){el.setAttribute('data-was-disabled',el.disabled?'1':'0');el.disabled=true;}
+   else if(el.getAttribute('data-was-disabled')==='0'){el.disabled=false;el.removeAttribute('data-was-disabled');}
+ });
+}
+function refreshFromCloud(data){
+ db=data||emptyWorkspace();db.congregation=db.congregation||{};db.programs=db.programs||[];db.publishers=db.publishers||[];db.weekendPrograms=Array.isArray(db.weekendPrograms)?db.weekendPrograms:[];
+ localStorage.setItem(activeStorageKey,JSON.stringify(db));
+ $('congName').value=db.congregation.name||'';$('congNumber').value=db.congregation.number||'';$('coordinator').value=db.congregation.coordinator||'';$('congMeetingDay').value=db.congregation.meetingWeekday||'';
+ refreshPublisherOptions();renderPublishers();renderBoard();
+}
+async function initializeWorkspace(user,ref){
+ const snap=await ref.get();
+ if(snap.exists)return;
+ let initial=emptyWorkspace();
+ // Migración única: el administrador original conserva intactos los datos del documento antiguo.
+ if(user.uid===ORIGINAL_ADMIN_UID){
+   const legacy=await firebase.firestore().collection('vidaMinisterio').doc('main').get();
+   if(legacy.exists && legacy.data().data) initial=legacy.data().data;
+   else {
+     try{const local=JSON.parse(localStorage.getItem(KEY)||'null');if(local&&typeof local==='object')initial=local;}catch{}
+   }
+ }
+ await ref.set({data:initial,revision:1,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.uid});
+}
+function connectCloud(user){
+ currentUser=user;cloudReady=false;cloudRevision=0;cloudWriting=false;
+ const admin=isAdminUser(user);
+ $('loginPanel').querySelector('#loginButton').classList.add('hidden');$('logoutButton').classList.remove('hidden');
+ $('appMain').classList.remove('hidden');setReadOnlyMode(!admin);showTab('importar');
+ activeWorkspaceId=user.uid;activeStorageKey=KEY+'_'+user.uid;activeWorkspaceRef=workspaceRefFor(user);
+ setAuthMessage('Abriendo espacio independiente…');
+ if(stopCloudListener){stopCloudListener();stopCloudListener=null;}
+ activeWorkspaceRef.get().then(async snap=>{
+   if(!currentUser||currentUser.uid!==user.uid)return;
+   if(!snap.exists){
+     if(!admin){refreshFromCloud(emptyWorkspace());setAuthMessage('No existe un espacio de trabajo para esta cuenta.');return;}
+     await initializeWorkspace(user,activeWorkspaceRef);
+   }
+   if(!currentUser||currentUser.uid!==user.uid)return;
+   stopCloudListener=activeWorkspaceRef.onSnapshot(s=>{
+     if(!s.exists)return;
+     const cloudData=s.data();cloudRevision=Number(cloudData.revision||0);
+     if(!cloudWriting)refreshFromCloud(cloudData.data||emptyWorkspace());
+     cloudReady=true;
+     setAuthMessage('Conectado al espacio independiente de '+(user.email||'este administrador')+'. Revisión '+cloudRevision+'.');
+   },err=>setAuthMessage('Error al leer Firebase: '+err.message));
+ }).catch(e=>setAuthMessage('No se pudo abrir el espacio de trabajo: '+e.message));
+}
+// Guardado transaccional dentro del espacio del usuario autenticado.
+persist=function(){
+ const serialized=JSON.stringify(db);localStorage.setItem(activeStorageKey,serialized);
+ if(!isAdminUser(currentUser)||!cloudReady||!activeWorkspaceRef)return;
+ if(serialized.length>900000){setAuthMessage('Los datos superan el tamaño seguro de este documento. No se enviaron a Firebase.');return;}
+ if(cloudWriting){setAuthMessage('Hay un guardado en curso. Espera a que termine.');return;}
+ cloudWriting=true;const payload=JSON.parse(serialized);const ref=activeWorkspaceRef;
+ firebase.firestore().runTransaction(async tx=>{
+   const snap=await tx.get(ref);const current=snap.exists?Number(snap.data().revision||0):0;const next=current+1;
+   tx.set(ref,{data:payload,revision:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid},{merge:true});
+   return next;
+ }).then(next=>{cloudRevision=next;setAuthMessage('Guardado en tu espacio de Firebase. Revisión '+next+'.');})
+ .catch(e=>setAuthMessage('Error al guardar en tu espacio de Firebase: '+e.message))
+ .finally(()=>{cloudWriting=false;});
+};
+try{
+ if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+ firebase.auth().onAuthStateChanged(user=>{
+   if(user){connectCloud(user);}
+   else{
+     currentUser=null;cloudReady=false;activeWorkspaceRef=null;activeWorkspaceId='';activeStorageKey=KEY;if(stopCloudListener){stopCloudListener();stopCloudListener=null;}
+     $('appMain').classList.remove('hidden');setReadOnlyMode(false);$('loginButton').classList.remove('hidden');$('logoutButton').classList.add('hidden');showTab('acceso');
+     setAuthMessage('Ingresa con tu cuenta autorizada.');
+   }
+ });
+}catch(e){setAuthMessage('No se pudo iniciar Firebase: '+e.message);}
+$('loginButton').onclick=async()=>{
+ const email=$('loginEmail').value.trim(),password=$('loginPassword').value;
+ if(!email||!password){setAuthMessage('Escribe tu correo y contraseña.');return;}
+ $('loginButton').disabled=true;setAuthMessage('Verificando acceso...');
+ try{await firebase.auth().signInWithEmailAndPassword(email,password);$('loginPassword').value='';}
+ catch(e){setAuthMessage('No se pudo iniciar sesión: '+(e.code==='auth/invalid-credential'?'correo o contraseña incorrectos.':e.message));}
+ finally{$('loginButton').disabled=false;}
+};
+$('logoutButton').onclick=()=>firebase.auth().signOut();
 </script>
-</body>
-</html>
+</body></html>
