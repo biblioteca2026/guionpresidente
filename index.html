@@ -48,7 +48,8 @@ fieldset.pub-functions{border:1px solid var(--line);border-radius:10px;padding:1
 <button data-tab="programacion">Programación guardada</button></div>
 <div class="nav-group"><div class="nav-heading">👥 REUNIÓN DEL FIN DE SEMANA</div>
 <button data-tab="finSemanaImportar">Importar cuaderno JWPUB</button>
-<button data-tab="finSemana">Programa de la reunión</button>
+<button data-tab="finSemana">Revisar programa semanal</button>
+<button data-tab="finSemanaArchivo">Programación guardada</button>
 <button data-tab="finSemanaDiscurso">Discurso público</button>
 <button data-tab="finSemanaAtalaya">Estudio de La Atalaya</button></div>
 <div class="nav-group"><div class="nav-heading">⚙️ ADMINISTRACIÓN</div>
@@ -155,7 +156,7 @@ fieldset.pub-functions{border:1px solid var(--line);border-radius:10px;padding:1
 <label for="weekendNotes">Observaciones</label><textarea id="weekendNotes" placeholder="Notas opcionales"></textarea>
 <div class="actions no-print"><button class="btn admin-only" id="weekendSaveWatchtower" type="button">Guardar cambios</button></div>
 </div>
-<div id="finSemanaArchivo" class="tab hidden"><h2>Programación mensual · Fin de semana</h2><p>Consulta e imprime los programas del fin de semana guardados, sin mezclarlos con las reuniones entre semana.</p><div class="row no-print"><div><label for="weekendArchiveMonth">Mes</label><input id="weekendArchiveMonth" type="month"></div><div style="align-self:end"><div class="actions"><button class="btn" id="weekendRefresh">Mostrar programas</button><button class="btn secondary" id="weekendArchivePrint">Imprimir / PDF</button></div></div></div><div id="weekendArchiveList"></div></div>
+<div id="finSemanaArchivo" class="tab hidden"><h2>Programación guardada · Fin de semana</h2><p>Consulta, abre para modificar e imprime los programas del fin de semana guardados. Esta lista es independiente de la programación entre semana.</p><div class="row no-print"><div><label for="weekendArchiveMonth">Mes</label><input id="weekendArchiveMonth" type="month"></div><div style="align-self:end"><div class="actions"><button class="btn" id="weekendRefresh">Mostrar programas</button><button class="btn secondary" id="weekendArchivePrint">Imprimir / PDF</button></div></div></div><div id="weekendArchiveList"></div></div>
 <div id="congregacion" class="tab hidden">
 <h2>Datos de congregación</h2>
 <div class="row"><div><label for="congName">Nombre de la congregación</label><input id="congName" placeholder="Nombre"></div><div><label for="congNumber">Número (opcional)</label><input id="congNumber" placeholder="Número"></div></div>
