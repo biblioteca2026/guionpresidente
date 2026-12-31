@@ -53,8 +53,9 @@ fieldset.pub-functions{border:1px solid var(--line);border-radius:10px;padding:1
 <button data-tab="finSemanaAtalaya">Estudio de La Atalaya</button></div>
 <div class="nav-group"><div class="nav-heading">⚙️ ADMINISTRACIÓN</div>
 <button data-tab="congregacion">Datos de congregación</button>
-<button data-tab="respaldo">Copias de seguridad</button>
-<button data-tab="usuarios" class="admin-only">Administrar usuarios</button></div>
+<button data-tab="publicadores" class="admin-only">Publicadores</button>
+<button data-tab="usuarios" class="admin-only">Administrar usuarios</button>
+<button data-tab="respaldo">Copias de seguridad</button></div>
 </nav>
 <section class="panel">
 <datalist id="publisherNames"></datalist>
@@ -248,7 +249,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||{congregation:
 let db=load();db.publishers=db.publishers||[];db.weekendPrograms=Array.isArray(db.weekendPrograms)?db.weekendPrograms:[];
 function persist(){localStorage.setItem(activeStorageKey,JSON.stringify(db))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showTab(id){if(!currentUser&&id!=='acceso'){id='acceso';setAuthMessage('Inicia sesión para acceder a la aplicación.')}if(id==='usuarios'&&!isAdminUser(currentUser)){id='importar';setAuthMessage('Solo el administrador puede gestionar usuarios.')}document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='tablero'&&typeof renderBoard==='function')renderBoard();if(id==='programacion'&&typeof renderArchive==='function')renderArchive();if(id==='finSemanaArchivo'&&typeof renderWeekendArchive==='function')renderWeekendArchive();if(id==='usuarios')loadUsers()}
+function showTab(id){if(!currentUser&&id!=='acceso'){id='acceso';setAuthMessage('Inicia sesión para acceder a la aplicación.')}if((id==='usuarios'||id==='publicadores')&&!isAdminUser(currentUser)){id='importar';setAuthMessage('Solo el administrador puede acceder a esta sección.')}document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='tablero'&&typeof renderBoard==='function')renderBoard();if(id==='programacion'&&typeof renderArchive==='function')renderArchive();if(id==='finSemanaArchivo'&&typeof renderWeekendArchive==='function')renderWeekendArchive();if(id==='usuarios')loadUsers()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function addPart(data={section:'',title:'',duration:'',student:'',assistant:'',notes:''}){parts.push({...data,id:crypto.randomUUID()});renderParts()}
 function normalizeProgramParts(program){
