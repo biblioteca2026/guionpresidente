@@ -119,12 +119,12 @@ fieldset.pub-functions{border:1px solid var(--line);border-radius:10px;padding:1
 </div>
 <div id="finSemanaImportar" class="tab hidden">
 <h2>Importar cuaderno JWPUB · Fin de semana</h2>
-<p>Selecciona el cuaderno JWPUB de La Atalaya (estudio). La aplicación leerá el archivo, mostrará los artículos disponibles y permitirá importar el título del artículo seleccionado al programa del fin de semana.</p>
+<p>Selecciona el cuaderno JWPUB de La Atalaya (estudio). La aplicación mostrará la semana de cada artículo y cargará la fecha de la reunión y el tema en «Programa de la reunión del fin de semana».
 <div class="notice"><b>Importación:</b> selecciona el archivo JWPUB y pulsa «Importar archivo». Después elige el artículo de estudio que corresponde a la reunión. El contenido se procesa en tu navegador y no se envía a un servidor externo.</div>
 <label for="weekendJwpubFile">Archivo JWPUB</label><input id="weekendJwpubFile" type="file" accept=".jwpub,application/octet-stream">
 <div class="actions"><button class="btn" type="button" id="inspectWeekendJwpub">Importar archivo</button><button class="btn secondary" type="button" id="clearWeekendJwpub">Limpiar</button></div>
 <div id="weekendArticleWrap" class="hidden">
-<label for="weekendArticleSelect">Artículos de La Atalaya encontrados</label>
+<label for="weekendArticleSelect">Artículos de La Atalaya encontrados (incluye semana de estudio)</label>
 <select id="weekendArticleSelect"><option value="">Selecciona un artículo</option></select>
 <div class="actions"><button class="btn" type="button" id="loadWeekendArticle">Importar artículo al programa</button></div>
 <div id="weekendArticlePreview" class="notice"></div>
@@ -640,31 +640,44 @@ $('inspectWeekendJwpub').onclick=async()=>{
   const card=`${lang}_${symbol}_${year}${issueTag&&String(issueTag)!=='0'?'_'+issueTag:''}`;
   const digest=await sha256(new TextEncoder().encode(card)),mask=bytesFromHex(JWPUB_MASK);
   const material=digest.map((v,i)=>v^mask[i]),key=material.slice(0,16),iv=material.slice(16,32);
-  const docs=database.exec("SELECT DocumentId, Title, Subtitle, Content, Class FROM Document WHERE Content IS NOT NULL AND Class='40' ORDER BY DocumentId");
+  const docs=database.exec("SELECT d.DocumentId,d.Title,d.Subtitle,d.Content,COALESCE((SELECT group_concat(m.Value,' ') FROM DocumentMetadata m WHERE m.DocumentId=d.DocumentId AND m.MetadataKey='WEB:OnSiteAdDescription'),'') AS ArticleInfo FROM Document d WHERE d.Content IS NOT NULL AND d.Class='40' ORDER BY d.DocumentId");
   if(!docs.length||!docs[0].values.length)throw new Error('No se encontraron artículos de estudio en esta publicación. Usa una edición de La Atalaya (estudio).');
   for(const row of docs[0].values){
-   const [id,title,subtitle,content]=row;let articleText='',articleHtml='';
+   const [id,title,subtitle,content,articleInfo]=row;let articleText='',articleHtml='';
    try{articleHtml=await decryptJwContent(content,key,iv);articleText=htmlToText(articleHtml);}catch(err){continue;}
-   if(title&&articleText)weekendJwpubArticles.push({id,title,subtitle:subtitle||'',text:articleText,html:articleHtml});
+   const info=String(articleInfo||'');
+   const dateMatch=info.match(/semana del\s+(\d{1,2})\s+al\s+(\d{1,2})\s+de\s+([a-záéíóúñ]+)\s+de\s+(\d{4})/i);
+   let weekLabel='Fecha no indicada',meetingDate='';
+   if(dateMatch){
+    const months={'enero':0,'febrero':1,'marzo':2,'abril':3,'mayo':4,'junio':5,'julio':6,'agosto':7,'septiembre':8,'octubre':9,'noviembre':10,'diciembre':11};
+    const month=months[dateMatch[3].toLocaleLowerCase('es')];
+    if(month!==undefined){const start=Number(dateMatch[1]),end=Number(dateMatch[2]),year=Number(dateMatch[4]);weekLabel=`Semana del ${start} al ${end} de ${dateMatch[3]} de ${year}`;const d=new Date(Date.UTC(year,month,end));meetingDate=d.toISOString().slice(0,10);}
+   }
+   const songMatches=[...articleText.matchAll(/canción(?:\s+(?:inicial|de apertura|final|de conclusión))?\s*(?:n(?:ú|u)m(?:ero)?\.?\s*)?(\d{1,3})/gi)].map(m=>m[1]);
+   if(title&&articleText)weekendJwpubArticles.push({id,title,subtitle:subtitle||'',text:articleText,html:articleHtml,weekLabel,meetingDate,songs:songMatches});
   }
   database.close();
   if(!weekendJwpubArticles.length)throw new Error('Se encontró la publicación, pero no se pudieron leer los artículos.');
-  $('weekendArticleSelect').innerHTML='<option value="">Selecciona un artículo</option>'+weekendJwpubArticles.map((a,i)=>`<option value="${i}">${esc(a.title)}</option>`).join('');
+  $('weekendArticleSelect').innerHTML='<option value="">Selecciona un artículo</option>'+weekendJwpubArticles.map((a,i)=>`<option value="${i}">${esc(a.weekLabel)} · ${esc(a.title)}</option>`).join('');
   $('weekendArticleWrap').classList.remove('hidden');
-  $('weekendArticlePreview').textContent='Publicación: '+(pubTitle||manifest.publication?.title||file.name)+'. Artículos disponibles: '+weekendJwpubArticles.length+'. Selecciona el artículo que corresponde a la reunión.';
+  $('weekendArticlePreview').textContent='Publicación: '+(pubTitle||manifest.publication?.title||file.name)+'. Artículos disponibles: '+weekendJwpubArticles.length+'. Cada opción muestra la semana del artículo.';
   $('weekendJwpubStatus').textContent='Archivo importado correctamente. Se encontraron '+weekendJwpubArticles.length+' artículos de estudio.';
  }catch(err){$('weekendJwpubStatus').textContent='No se pudo importar el JWPUB: '+err.message;}
 };
 $('weekendArticleSelect').onchange=()=>{
  const a=weekendJwpubArticles[Number($('weekendArticleSelect').value)];
- $('weekendArticlePreview').textContent=a?(a.title+'\n\n'+a.text.slice(0,1800)+(a.text.length>1800?'…':'')):'Selecciona un artículo.';
+ $('weekendArticlePreview').textContent=a?(a.weekLabel+'\n'+a.title+'\n\n'+a.text.slice(0,1400)+(a.text.length>1400?'…':'')):'Selecciona un artículo.';
 };
 $('loadWeekendArticle').onclick=()=>{
  const i=$('weekendArticleSelect').value;if(i===''){alert('Selecciona primero un artículo.');return;}
  const a=weekendJwpubArticles[Number(i)];if(!a)return;
+ if(a.meetingDate)$('weekendDate').value=a.meetingDate;
  $('weekendWatchtowerTitle').value=a.title;
- $('weekendJwpubStatus').textContent='Artículo importado al apartado «Estudio de La Atalaya». Pulsa Guardar cambios para guardar el programa.';
- showTab('finSemanaAtalaya');
+ // Solo completar cánticos cuando el propio JWPUB contiene una referencia explícita; no inventar números.
+ if(a.songs&&a.songs.length>=2){$('weekendOpeningSong').value=a.songs[0];$('weekendClosingSong').value=a.songs[a.songs.length-1];}
+ const songNote=(a.songs&&a.songs.length>=2)?' También se detectaron referencias de cánticos.':' El JWPUB no incluye los números de los cánticos inicial y final; completa esos dos campos manualmente.';
+ $('weekendJwpubStatus').textContent='Artículo importado: '+a.weekLabel+'. Se cargaron la fecha de reunión y el tema en «Programa de la reunión del fin de semana».'+songNote;
+ showTab('finSemana');
 };
 $('clearWeekendJwpub').onclick=()=>{
  $('weekendJwpubFile').value='';$('weekendJwpubStatus').textContent='';
