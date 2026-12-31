@@ -118,10 +118,16 @@ fieldset.pub-functions{border:1px solid var(--line);border-radius:10px;padding:1
 </div>
 <div id="finSemanaImportar" class="tab hidden">
 <h2>Importar cuaderno JWPUB · Fin de semana</h2>
-<p>Selecciona el archivo JWPUB que contiene el material que deseas consultar para preparar la reunión del fin de semana.</p>
-<div class="notice"><b>Importante:</b> este espacio permite seleccionar y verificar el archivo. La importación automática de los datos del discurso público y del artículo de La Atalaya requiere definir primero qué publicación JWPUB utilizarás; no se copiarán datos a los programas de entre semana.</div>
+<p>Selecciona el cuaderno JWPUB de La Atalaya (estudio). La aplicación leerá el archivo, mostrará los artículos disponibles y permitirá importar el título del artículo seleccionado al programa del fin de semana.</p>
+<div class="notice"><b>Importación:</b> selecciona el archivo JWPUB y pulsa «Importar archivo». Después elige el artículo de estudio que corresponde a la reunión. El contenido se procesa en tu navegador y no se envía a un servidor externo.</div>
 <label for="weekendJwpubFile">Archivo JWPUB</label><input id="weekendJwpubFile" type="file" accept=".jwpub,application/octet-stream">
-<div class="actions"><button class="btn" type="button" id="inspectWeekendJwpub">Verificar archivo</button><button class="btn secondary" type="button" id="clearWeekendJwpub">Limpiar</button></div>
+<div class="actions"><button class="btn" type="button" id="inspectWeekendJwpub">Importar archivo</button><button class="btn secondary" type="button" id="clearWeekendJwpub">Limpiar</button></div>
+<div id="weekendArticleWrap" class="hidden">
+<label for="weekendArticleSelect">Artículos de La Atalaya encontrados</label>
+<select id="weekendArticleSelect"><option value="">Selecciona un artículo</option></select>
+<div class="actions"><button class="btn" type="button" id="loadWeekendArticle">Importar artículo al programa</button></div>
+<div id="weekendArticlePreview" class="notice"></div>
+</div>
 <p id="weekendJwpubStatus" class="hint" role="status"></p>
 </div>
 <div id="finSemana" class="tab hidden">
@@ -610,8 +616,60 @@ $('congName').value=db.congregation?.name||'';$('congNumber').value=db.congregat
 if(!parts.length)defaults.forEach(([section,title,duration])=>addPart({section,title,duration,student:'',assistant:'',notes:''}));
 
 // Programador independiente para la reunión del fin de semana.
-$('inspectWeekendJwpub').onclick=async()=>{const file=$('weekendJwpubFile').files[0];if(!file){$('weekendJwpubStatus').textContent='Selecciona primero un archivo .jwpub.';return;}try{if(!window.JSZip)throw new Error('No se pudo cargar la biblioteca JSZip.');const zip=await JSZip.loadAsync(await file.arrayBuffer());const manifestFile=zip.file('manifest.json');if(!manifestFile)throw new Error('El archivo no contiene manifest.json y no parece ser un JWPUB válido.');const manifest=JSON.parse(await manifestFile.async('string'));const publication=manifest.publication||{};$('weekendJwpubStatus').textContent='Archivo JWPUB válido: '+(publication.title||file.name)+'. Archivo verificado; los datos del discurso y de La Atalaya deben completarse en sus secciones.';}catch(err){$('weekendJwpubStatus').textContent='No se pudo verificar el archivo: '+err.message;}};
-$('clearWeekendJwpub').onclick=()=>{$('weekendJwpubFile').value='';$('weekendJwpubStatus').textContent='';};
+let weekendJwpubArticles=[];
+$('inspectWeekendJwpub').onclick=async()=>{
+ const file=$('weekendJwpubFile').files[0];
+ if(!file){$('weekendJwpubStatus').textContent='Selecciona primero un archivo .jwpub.';return;}
+ $('weekendJwpubStatus').textContent='Importando y leyendo el cuaderno JWPUB...';
+ $('weekendArticleWrap').classList.add('hidden');weekendJwpubArticles=[];
+ try{
+  if(!window.JSZip||!window.initSqlJs)throw new Error('No se pudieron cargar JSZip o SQL.js. Comprueba tu conexión a internet.');
+  const outer=await JSZip.loadAsync(await file.arrayBuffer());
+  const mf=outer.file('manifest.json'),cf=outer.file('contents');
+  if(!mf||!cf)throw new Error('El archivo no tiene la estructura JWPUB esperada.');
+  const manifest=JSON.parse(await mf.async('string'));
+  const inner=await JSZip.loadAsync(await cf.async('uint8array'));
+  const dbName=manifest.publication?.fileName;
+  if(!dbName||!inner.file(dbName))throw new Error('No se encontró la base de datos de la publicación.');
+  const SQL=await initSqlJs({locateFile:f=>'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/'+f});
+  const database=new SQL.Database(await inner.file(dbName).async('uint8array'));
+  const pubRows=database.exec('SELECT MepsLanguageIndex, Symbol, Year, IssueTagNumber, Title FROM Publication LIMIT 1');
+  if(!pubRows.length||!pubRows[0].values.length)throw new Error('No se encontró la información de la publicación.');
+  const [lang,symbol,year,issueTag,pubTitle]=pubRows[0].values[0];
+  const card=`${lang}_${symbol}_${year}${issueTag&&String(issueTag)!=='0'?'_'+issueTag:''}`;
+  const digest=await sha256(new TextEncoder().encode(card)),mask=bytesFromHex(JWPUB_MASK);
+  const material=digest.map((v,i)=>v^mask[i]),key=material.slice(0,16),iv=material.slice(16,32);
+  const docs=database.exec("SELECT DocumentId, Title, Subtitle, Content, Class FROM Document WHERE Content IS NOT NULL AND Class='40' ORDER BY DocumentId");
+  if(!docs.length||!docs[0].values.length)throw new Error('No se encontraron artículos de estudio en esta publicación. Usa una edición de La Atalaya (estudio).');
+  for(const row of docs[0].values){
+   const [id,title,subtitle,content]=row;let articleText='',articleHtml='';
+   try{articleHtml=await decryptJwContent(content,key,iv);articleText=htmlToText(articleHtml);}catch(err){continue;}
+   if(title&&articleText)weekendJwpubArticles.push({id,title,subtitle:subtitle||'',text:articleText,html:articleHtml});
+  }
+  database.close();
+  if(!weekendJwpubArticles.length)throw new Error('Se encontró la publicación, pero no se pudieron leer los artículos.');
+  $('weekendArticleSelect').innerHTML='<option value="">Selecciona un artículo</option>'+weekendJwpubArticles.map((a,i)=>`<option value="${i}">${esc(a.title)}</option>`).join('');
+  $('weekendArticleWrap').classList.remove('hidden');
+  $('weekendArticlePreview').textContent='Publicación: '+(pubTitle||manifest.publication?.title||file.name)+'. Artículos disponibles: '+weekendJwpubArticles.length+'. Selecciona el artículo que corresponde a la reunión.';
+  $('weekendJwpubStatus').textContent='Archivo importado correctamente. Se encontraron '+weekendJwpubArticles.length+' artículos de estudio.';
+ }catch(err){$('weekendJwpubStatus').textContent='No se pudo importar el JWPUB: '+err.message;}
+};
+$('weekendArticleSelect').onchange=()=>{
+ const a=weekendJwpubArticles[Number($('weekendArticleSelect').value)];
+ $('weekendArticlePreview').textContent=a?(a.title+'\n\n'+a.text.slice(0,1800)+(a.text.length>1800?'…':'')):'Selecciona un artículo.';
+};
+$('loadWeekendArticle').onclick=()=>{
+ const i=$('weekendArticleSelect').value;if(i===''){alert('Selecciona primero un artículo.');return;}
+ const a=weekendJwpubArticles[Number(i)];if(!a)return;
+ $('weekendWatchtowerTitle').value=a.title;
+ $('weekendJwpubStatus').textContent='Artículo importado al apartado «Estudio de La Atalaya». Pulsa Guardar cambios para guardar el programa.';
+ showTab('finSemanaAtalaya');
+};
+$('clearWeekendJwpub').onclick=()=>{
+ $('weekendJwpubFile').value='';$('weekendJwpubStatus').textContent='';
+ $('weekendArticleWrap').classList.add('hidden');$('weekendArticleSelect').innerHTML='<option value="">Selecciona un artículo</option>';
+ $('weekendArticlePreview').textContent='';weekendJwpubArticles=[];
+};
 $('weekendSaveSpeech').onclick=()=>{$('weekendSave').click();};
 $('weekendSaveWatchtower').onclick=()=>{$('weekendSave').click();};
 
