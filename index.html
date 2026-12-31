@@ -136,6 +136,7 @@ fieldset.pub-functions{border:1px solid var(--line);border-radius:10px;padding:1
 <p class="hint">Datos generales de la reunión. Los detalles del discurso público y del Estudio de La Atalaya se administran en sus secciones independientes.</p>
 <div class="notice no-print"><b>Buscar y modificar un programa guardado</b><div class="row"><div><label for="weekendSavedSelect">Programas guardados</label><select id="weekendSavedSelect"><option value="">Selecciona una fecha</option></select></div><div style="align-self:end"><div class="actions"><button class="btn secondary" type="button" id="weekendLoad">Abrir para modificar</button><button class="btn secondary" type="button" id="weekendNew">Nuevo programa</button></div></div></div><p id="weekendStatus" class="hint" role="status"></p></div>
 <div class="weekend-grid"><div><label for="weekendDate">Fecha</label><input id="weekendDate" type="date"></div><div><label for="weekendTime">Horario</label><input id="weekendTime" placeholder="Ej.: 10:00"></div></div>
+<div class="notice"><b>Estudio de La Atalaya</b><div style="margin-top:10px"><label for="weekendMainWatchtowerTitle">Artículo / tema del estudio</label><input id="weekendMainWatchtowerTitle" placeholder="Se completa al importar el JWPUB"></div><div class="weekend-grid"><div><label for="weekendMainOpeningSong">Cántico inicial</label><input id="weekendMainOpeningSong" placeholder="Número"></div><div><label for="weekendMainClosingSong">Cántico final</label><input id="weekendMainClosingSong" placeholder="Número"></div></div><p class="hint">Estos datos también aparecen en la sección «Estudio de La Atalaya». Si el JWPUB no contiene los números de los cánticos, puedes escribirlos aquí.</p></div>
 <div class="actions no-print"><button class="btn admin-only" id="weekendSave">Guardar programa</button><button class="btn secondary" id="weekendPrint">Imprimir / PDF</button></div>
 </div>
 <div id="finSemanaDiscurso" class="tab hidden">
@@ -672,9 +673,9 @@ $('loadWeekendArticle').onclick=()=>{
  const i=$('weekendArticleSelect').value;if(i===''){alert('Selecciona primero un artículo.');return;}
  const a=weekendJwpubArticles[Number(i)];if(!a)return;
  if(a.meetingDate)$('weekendDate').value=a.meetingDate;
- $('weekendWatchtowerTitle').value=a.title;
+ $('weekendWatchtowerTitle').value=a.title;$('weekendMainWatchtowerTitle').value=a.title;
  // Solo completar cánticos cuando el propio JWPUB contiene una referencia explícita; no inventar números.
- if(a.songs&&a.songs.length>=2){$('weekendOpeningSong').value=a.songs[0];$('weekendClosingSong').value=a.songs[a.songs.length-1];}
+ if(a.songs&&a.songs.length>=2){$('weekendOpeningSong').value=a.songs[0];$('weekendClosingSong').value=a.songs[a.songs.length-1];$('weekendMainOpeningSong').value=a.songs[0];$('weekendMainClosingSong').value=a.songs[a.songs.length-1];}
  const songNote=(a.songs&&a.songs.length>=2)?' También se detectaron referencias de cánticos.':' El JWPUB no incluye los números de los cánticos inicial y final; completa esos dos campos manualmente.';
  $('weekendJwpubStatus').textContent='Artículo importado: '+a.weekLabel+'. Se cargaron la fecha de reunión y el tema en «Programa de la reunión del fin de semana».'+songNote;
  showTab('finSemana');
@@ -688,10 +689,13 @@ $('weekendSaveSpeech').onclick=()=>{$('weekendSave').click();};
 $('weekendSaveWatchtower').onclick=()=>{$('weekendSave').click();};
 
 const weekendFields=['weekendDate','weekendTime','weekendTheme','weekendSpeaker','weekendCongregation','weekendChairman','weekendOpeningPrayer','weekendWatchtowerTitle','weekendConductor','weekendReader','weekendOpeningSong','weekendClosingSong','weekendClosingPrayer','weekendNotes'];
+// Campos duplicados en la pantalla principal: mantienen sincronizados los datos del Estudio de La Atalaya.
+const weekendMirrorPairs=[['weekendMainWatchtowerTitle','weekendWatchtowerTitle'],['weekendMainOpeningSong','weekendOpeningSong'],['weekendMainClosingSong','weekendClosingSong']];
+weekendMirrorPairs.forEach(([mainId,detailId])=>{const main=$(mainId),detail=$(detailId);main.value=detail.value;main.addEventListener('input',()=>{detail.value=main.value;});detail.addEventListener('input',()=>{main.value=detail.value;});});
 let editingWeekendId=null;
 function weekendList(){db.weekendPrograms=Array.isArray(db.weekendPrograms)?db.weekendPrograms:[];return db.weekendPrograms;}
 function readWeekendForm(){const p={id:editingWeekendId||crypto.randomUUID()};weekendFields.forEach(id=>p[id.replace('weekend','').replace(/^./,c=>c.toLowerCase())]=$(id).value.trim());return p;}
-function fillWeekendForm(p={}){weekendFields.forEach(id=>{const key=id.replace('weekend','').replace(/^./,c=>c.toLowerCase());$(id).value=p[key]||'';});editingWeekendId=p.id||null;}
+function fillWeekendForm(p={}){weekendFields.forEach(id=>{const key=id.replace('weekend','').replace(/^./,c=>c.toLowerCase());$(id).value=p[key]||'';});weekendMirrorPairs.forEach(([mainId,detailId])=>{$(mainId).value=$(detailId).value;});editingWeekendId=p.id||null;}
 function refreshWeekendSelect(){const list=weekendList().slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));$('weekendSavedSelect').innerHTML='<option value="">Selecciona una fecha</option>'+list.map(p=>`<option value="${esc(p.id)}">${esc(p.date||'Sin fecha')} · ${esc(p.theme||'Sin tema')}</option>`).join('');}
 function weekendCard(p){return `<article class="weekend-record"><h3>${esc(p.date||'Sin fecha')} · ${esc(p.theme||'Discurso público')}</h3><p><b>Orador:</b> ${esc(p.speaker||'—')} ${p.congregation?'('+esc(p.congregation)+')':''}</p><p><b>Presidente:</b> ${esc(p.chairman||'—')} · <b>Horario:</b> ${esc(p.time||'—')}</p><p><b>La Atalaya:</b> ${esc(p.watchtowerTitle||'—')}</p><div class="actions no-print"><button class="btn secondary" data-weekend-edit="${esc(p.id)}">Editar</button><button class="btn danger" data-weekend-delete="${esc(p.id)}">Eliminar</button></div></article>`;}
 function renderWeekendArchive(){const month=$('weekendArchiveMonth').value;const list=weekendList().filter(p=>!month||(p.date||'').startsWith(month)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));$('weekendArchiveList').innerHTML=list.length?list.map(weekendCard).join(''):'<div class="saved-empty">No hay programas del fin de semana para el mes seleccionado.</div>';document.querySelectorAll('[data-weekend-edit]').forEach(b=>b.onclick=()=>{const p=weekendList().find(x=>x.id===b.dataset.weekendEdit);if(p){fillWeekendForm(p);showTab('finSemana');}});document.querySelectorAll('[data-weekend-delete]').forEach(b=>b.onclick=()=>{if(confirm('¿Eliminar este programa del fin de semana?')){db.weekendPrograms=weekendList().filter(x=>x.id!==b.dataset.weekendDelete);persist();renderWeekendArchive();refreshWeekendSelect();}});}
