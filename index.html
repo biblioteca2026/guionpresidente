@@ -53,17 +53,19 @@ fieldset.pub-functions{border:1px solid var(--line);border-radius:10px;padding:1
 <button data-tab="finSemanaAtalaya">Estudio de La Atalaya</button></div>
 <div class="nav-group"><div class="nav-heading">⚙️ ADMINISTRACIÓN</div>
 <button data-tab="congregacion">Datos de congregación</button>
-<button data-tab="respaldo">Copias de seguridad</button></div>
+<button data-tab="respaldo">Copias de seguridad</button>
+<button data-tab="usuarios" class="admin-only">Administrar usuarios</button></div>
 </nav>
 <section class="panel">
 <datalist id="publisherNames"></datalist>
 <div id="acceso" class="tab">
 <div id="loginPanel">
 <h2>Acceso a Vida y Ministerio</h2>
-<p class="hint">Inicia sesión con la cuenta que el administrador te proporcionó.</p>
-<label for="loginEmail">Correo electrónico</label><input id="loginEmail" type="email" autocomplete="username" required>
+<p class="hint">Cada persona utiliza su propio correo electrónico y contraseña, proporcionados por el administrador.</p>
+<div id="loginFields"><label for="loginEmail">Correo electrónico</label><input id="loginEmail" type="email" autocomplete="username" required>
 <label for="loginPassword">Contraseña</label><input id="loginPassword" type="password" autocomplete="current-password" required>
-<div class="actions"><button class="btn" id="loginButton">Iniciar sesión</button><button class="btn secondary hidden" id="logoutButton">Cerrar sesión</button></div>
+<div class="actions"><button class="btn" id="loginButton">Iniciar sesión</button></div></div>
+<div class="actions"><button class="btn secondary hidden" id="logoutButton">Cerrar sesión</button></div>
 <p id="authStatus" role="status" class="hint"></p>
 </div>
 </div>
@@ -72,9 +74,9 @@ fieldset.pub-functions{border:1px solid var(--line);border-radius:10px;padding:1
 <p>Selecciona el archivo de la Guía de actividades descargado desde JW Library. El programa leerá la base de datos interna y recuperará el contenido de cada semana.</p>
 <div class="notice"><b>Formato recomendado:</b> .jwpub. La aplicación procesa el archivo localmente en tu navegador. No se envía a ningún servidor. Revisa las asignaciones antes de guardarlas o imprimirlas.</div>
 <label for="jwpubFile">Archivo JWPUB</label><input id="jwpubFile" type="file" accept=".jwpub,application/octet-stream">
-<div class="actions"><button class="btn" id="readJwpub" class="admin-only">Leer archivo JWPUB</button><button class="btn secondary" id="clearJwpub">Limpiar</button></div>
+<div class="actions"><button class="btn admin-only" id="readJwpub">Leer archivo JWPUB</button><button class="btn secondary" id="clearJwpub">Limpiar</button></div>
 <div id="status" role="status"></div>
-<div id="weekPickerWrap" class="hidden"><label for="weekPicker">Semana encontrada</label><select id="weekPicker"></select><div class="actions"><button class="btn" id="loadWeek" class="admin-only">Cargar esta semana en el programa</button></div></div>
+<div id="weekPickerWrap" class="hidden"><label for="weekPicker">Semana encontrada</label><select id="weekPicker"></select><div class="actions"><button class="btn admin-only" id="loadWeek">Cargar esta semana en el programa</button></div></div>
 <div id="pubInfo" class="hint"></div>
 <label for="rawText">Texto de la semana seleccionada (solo lectura)</label><textarea id="rawText" placeholder="El contenido de la semana aparecerá aquí..." readonly></textarea>
 <p class="hint">Se leen los títulos y el contenido del documento JWPUB. La asignación, duración y sección se detectan automáticamente; los participantes y ayudantes se completan en el programador.</p>
@@ -108,10 +110,10 @@ fieldset.pub-functions{border:1px solid var(--line);border-radius:10px;padding:1
  <div><label for="closingPrayer">Oración final</label><input id="closingPrayer" list="publisherNames" placeholder="Nombre"></div>
  <div><label for="songClosing">Canción final</label><input id="songClosing" placeholder="Ej.: 164"></div>
 </div>
-<div class="actions no-print"><button class="btn" id="addPart" class="admin-only">+ Agregar parte</button><button class="btn secondary" id="officialView">Vista formato oficial</button><button class="btn secondary" id="customView">Vista personalizada</button></div>
+<div class="actions no-print"><button class="btn admin-only" id="addPart">+ Agregar parte</button><button class="btn secondary" id="officialView">Vista formato oficial</button><button class="btn secondary" id="customView">Vista personalizada</button></div>
 <div id="parts"></div>
 <div id="printArea" class="hidden"></div>
-<div class="actions no-print program-bottom-actions"><button class="btn" id="saveProgram" class="admin-only">Guardar programa</button><button class="btn" id="printProgram">Imprimir / PDF</button></div>
+<div class="actions no-print program-bottom-actions"><button class="btn admin-only" id="saveProgram">Guardar programa</button><button class="btn" id="printProgram">Imprimir / PDF</button></div>
 </div>
 <div id="finSemanaImportar" class="tab hidden">
 <h2>Importar cuaderno JWPUB · Fin de semana</h2>
@@ -151,7 +153,7 @@ fieldset.pub-functions{border:1px solid var(--line);border-radius:10px;padding:1
 <h2>Datos de congregación</h2>
 <div class="row"><div><label for="congName">Nombre de la congregación</label><input id="congName" placeholder="Nombre"></div><div><label for="congNumber">Número (opcional)</label><input id="congNumber" placeholder="Número"></div></div>
 <div class="row"><div><label for="congMeetingDay">Día de reunión</label><select id="congMeetingDay"><option value="">Seleccionar día</option><option value="Lunes">Lunes</option><option value="Martes">Martes</option><option value="Miércoles">Miércoles</option><option value="Jueves">Jueves</option><option value="Viernes">Viernes</option><option value="Sábado">Sábado</option><option value="Domingo">Domingo</option></select></div><div><label for="coordinator">Coordinador / contacto (opcional)</label><input id="coordinator" placeholder="Nombre"></div></div>
-<div class="actions"><button class="btn" id="saveCong" class="admin-only">Guardar datos</button></div>
+<div class="actions"><button class="btn admin-only" id="saveCong">Guardar datos</button></div>
 </div>
 <div id="publicadores" class="tab hidden">
 <h2>6. Administración de publicadores</h2>
@@ -184,7 +186,7 @@ fieldset.pub-functions{border:1px solid var(--line);border-radius:10px;padding:1
  </div>
 </fieldset>
 <label for="pubNotes">Observaciones</label><textarea id="pubNotes" placeholder="Información adicional (opcional)"></textarea>
-<div class="actions"><button class="btn" id="savePublisher" class="admin-only">Guardar publicador</button><button class="btn secondary" id="cancelPublisher" class="admin-only" type="button">Cancelar edición</button></div>
+<div class="actions"><button class="btn admin-only" id="savePublisher">Guardar publicador</button><button class="btn secondary admin-only" id="cancelPublisher" type="button">Cancelar edición</button></div>
 <input type="hidden" id="pubEditId">
 <h3>Lista de publicadores</h3>
 <div class="row"><div><label for="pubSearch">Buscar publicador</label><input id="pubSearch" placeholder="Escribe un nombre..." ></div><div><label for="pubFilterGroup">Filtrar por grupo</label><input id="pubFilterGroup" placeholder="Todos los grupos"></div></div>
@@ -212,9 +214,19 @@ fieldset.pub-functions{border:1px solid var(--line);border-radius:10px;padding:1
 </div>
 <div id="respaldo" class="tab hidden">
 <h2>Copias de seguridad</h2>
-<p>Los datos se guardan en este navegador. Exporta un archivo JSON para conservarlos o trasladarlos a otro dispositivo.</p>
+<p>Los datos principales se sincronizan mediante Firebase. Exporta un archivo JSON para conservar una copia de seguridad o trasladar información.</p>
 <div class="actions"><button class="btn" id="exportJson">Exportar JSON</button><label class="btn secondary" style="display:inline-block">Importar JSON<input id="importJson" class="admin-only" type="file" accept="application/json" hidden></label></div>
-<div class="notice">No borres los datos del navegador sin antes exportar una copia. GitHub Pages publica la aplicación, pero no sincroniza los datos entre dispositivos.</div>
+<div class="notice">La sincronización entre dispositivos se realiza mediante Firebase. Conserva también copias JSON periódicas.</div>
+</div>
+<div id="usuarios" class="tab hidden admin-only">
+<h2>Administrar usuarios</h2>
+<p>Crea cuentas individuales y asigna el rol correspondiente. Los usuarios normales pueden consultar los programas; el administrador puede modificarlos y gestionar las cuentas.</p>
+<div class="notice">Las cuentas se autentican con Firebase Authentication. Desactivar un usuario bloquea su acceso a los datos de la aplicación, aunque no elimina su cuenta de Firebase Authentication.</div>
+<div class="row"><div><label for="newUserName">Nombre del usuario</label><input id="newUserName" autocomplete="off" placeholder="Nombre y apellidos"></div><div><label for="newUserEmail">Correo electrónico</label><input id="newUserEmail" type="email" autocomplete="off" placeholder="usuario@ejemplo.com"></div></div>
+<div class="row"><div><label for="newUserPassword">Contraseña temporal</label><input id="newUserPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Mínimo 6 caracteres"></div><div><label for="newUserRole">Rol</label><select id="newUserRole"><option value="user">Usuario</option><option value="admin">Administrador</option></select></div></div>
+<div class="actions"><button class="btn admin-only" id="createUserButton">Crear usuario</button></div>
+<p id="usersStatus" class="hint" role="status"></p>
+<h3>Usuarios registrados</h3><div id="usersList"><p class="hint">Cargando usuarios…</p></div>
 </div>
 </section>
 </div>
@@ -236,7 +248,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||{congregation:
 let db=load();db.publishers=db.publishers||[];db.weekendPrograms=Array.isArray(db.weekendPrograms)?db.weekendPrograms:[];
 function persist(){localStorage.setItem(activeStorageKey,JSON.stringify(db))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showTab(id){if(!currentUser&&id!=='acceso'){id='acceso';setAuthMessage('Primero inicia sesión para acceder a las demás secciones.')}document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='tablero'&&typeof renderBoard==='function')renderBoard();if(id==='programacion'&&typeof renderArchive==='function')renderArchive();if(id==='finSemanaArchivo'&&typeof renderWeekendArchive==='function')renderWeekendArchive()}
+function showTab(id){if(!currentUser&&id!=='acceso'){id='acceso';setAuthMessage('Inicia sesión para acceder a la aplicación.')}if(id==='usuarios'&&!isAdminUser(currentUser)){id='importar';setAuthMessage('Solo el administrador puede gestionar usuarios.')}document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='tablero'&&typeof renderBoard==='function')renderBoard();if(id==='programacion'&&typeof renderArchive==='function')renderArchive();if(id==='finSemanaArchivo'&&typeof renderWeekendArchive==='function')renderWeekendArchive();if(id==='usuarios')loadUsers()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function addPart(data={section:'',title:'',duration:'',student:'',assistant:'',notes:''}){parts.push({...data,id:crypto.randomUUID()});renderParts()}
 function normalizeProgramParts(program){
@@ -618,7 +630,7 @@ $('weekendPrint').onclick=()=>{const p=readWeekendForm();if(!p.date){alert('Sele
 $('weekendArchivePrint').onclick=()=>{renderWeekendArchive();const content=$('weekendArchiveList').innerHTML;if(!weekendList().length){alert('No hay programas guardados.');return;}const w=window.open('','_blank');if(!w){alert('Permite las ventanas emergentes para imprimir.');return;}w.document.write('<!doctype html><html lang="es"><meta charset="utf-8"><title>Programación fin de semana</title><style>body{font:13px Arial;color:#243247}.weekend-record{padding:14px;border-bottom:1px solid #ccc;break-inside:avoid}h3{color:#17365d}</style><body><h1>Programación mensual · Fin de semana</h1>'+content+'<script>window.onload=()=>window.print()<\/script></body></html>');w.document.close();};
 $('weekendArchiveMonth').value=new Date().toISOString().slice(0,7);refreshWeekendSelect();
 
-// Firebase: cada administrador trabaja en su propio espacio de datos.
+// Firebase: un único espacio compartido para la congregación, con roles individuales.
 const firebaseConfig = {
   apiKey: "AIzaSyAP7kbAAZ0CtxQVq9pUTVoM7XA6NUPsX24",
   authDomain: "vida-y-ministerio-e1be6.firebaseapp.com",
@@ -628,101 +640,120 @@ const firebaseConfig = {
   appId: "1:612800134564:web:f37118f0f8a31c9d5d1531",
   measurementId: "G-9B6L5NNGJE"
 };
+// Administradores iniciales ya autorizados en el proyecto. No eliminar estos UID durante la migración.
 const ADMIN_UIDS=['63PEiJPNIpXZ19jp0CLztQlaG7G2','rpOikJVvI2M8cxtLoxoncRFDGJs2'];
 const ORIGINAL_ADMIN_UID='63PEiJPNIpXZ19jp0CLztQlaG7G2';
-function isAdminUser(user){return !!user && ADMIN_UIDS.includes(user.uid);}
+let currentUserRole='user', currentUserProfile=null;
+function isAdminUser(user){return !!user && (ADMIN_UIDS.includes(user.uid)||currentUserRole==='admin');}
 let cloudReady=false, cloudWriting=false, stopCloudListener=null, cloudRevision=0;
-let activeWorkspaceRef=null, activeWorkspaceId='';
+let activeWorkspaceRef=null, activeWorkspaceId='shared';
 const authStatus=$('authStatus');
-function setAuthMessage(message){authStatus.textContent=message||'';}
+function setAuthMessage(message){if(authStatus)authStatus.textContent=message||'';}
+function setUsersMessage(message){const el=$('usersStatus');if(el)el.textContent=message||'';}
 function emptyWorkspace(){return {congregation:{},programs:[],weekendPrograms:[],publishers:[]};}
-function workspaceRefFor(user){
- return firebase.firestore().collection('vidaMinisterio').doc('workspaces').collection('users').doc(user.uid);
-}
-function setReadOnlyMode(readOnly){
- document.body.classList.toggle('readonly',readOnly);
- document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',readOnly));
- document.querySelectorAll('[data-edit-pub],[data-del-pub],[data-remove],[data-weekend-edit],[data-weekend-delete]').forEach(el=>el.classList.toggle('hidden',readOnly));
+function sharedWorkspaceRef(){return firebase.firestore().collection('vidaMinisterio').doc('shared');}
+function userProfileRef(uid){return firebase.firestore().collection('vidaMinisterioUsers').doc(uid);}
+function applyRoleUI(){
+ const admin=isAdminUser(currentUser);
+ document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!admin));
+ document.querySelectorAll('[data-edit-pub],[data-del-pub],[data-remove],[data-weekend-edit],[data-weekend-delete]').forEach(el=>el.classList.toggle('hidden',!admin));
  document.querySelectorAll('input,textarea,select').forEach(el=>{
-   if(['boardMonth','pubSearch','pubFilterGroup','loginEmail','loginPassword'].includes(el.id))return;
-   if(readOnly){el.setAttribute('data-was-disabled',el.disabled?'1':'0');el.disabled=true;}
-   else if(el.getAttribute('data-was-disabled')==='0'){el.disabled=false;el.removeAttribute('data-was-disabled');}
+  if(['boardMonth','pubSearch','pubFilterGroup','loginEmail','loginPassword','newUserName','newUserEmail','newUserPassword','newUserRole'].includes(el.id))return;
+  if(!admin){el.setAttribute('data-role-disabled','1');el.disabled=true;}else if(el.getAttribute('data-role-disabled')==='1'){el.disabled=false;el.removeAttribute('data-role-disabled');}
  });
 }
 function refreshFromCloud(data){
  db=data||emptyWorkspace();db.congregation=db.congregation||{};db.programs=db.programs||[];db.publishers=db.publishers||[];db.weekendPrograms=Array.isArray(db.weekendPrograms)?db.weekendPrograms:[];
- localStorage.setItem(activeStorageKey,JSON.stringify(db));
+ localStorage.setItem(KEY,JSON.stringify(db));
  $('congName').value=db.congregation.name||'';$('congNumber').value=db.congregation.number||'';$('coordinator').value=db.congregation.coordinator||'';$('congMeetingDay').value=db.congregation.meetingWeekday||'';
  refreshPublisherOptions();renderPublishers();renderBoard();
 }
-async function initializeWorkspace(user,ref){
- const snap=await ref.get();
- if(snap.exists)return;
+async function initializeSharedWorkspace(user,ref){
+ const snap=await ref.get();if(snap.exists)return;
  let initial=emptyWorkspace();
- // Migración única: el administrador original conserva intactos los datos del documento antiguo.
- if(user.uid===ORIGINAL_ADMIN_UID){
-   const legacy=await firebase.firestore().collection('vidaMinisterio').doc('main').get();
-   if(legacy.exists && legacy.data().data) initial=legacy.data().data;
-   else {
-     try{const local=JSON.parse(localStorage.getItem(KEY)||'null');if(local&&typeof local==='object')initial=local;}catch{}
-   }
- }
+ // Migración no destructiva: copia los datos del espacio del administrador original.
+ const oldRefs=[firebase.firestore().collection('vidaMinisterio').doc('workspaces').collection('users').doc(ORIGINAL_ADMIN_UID),firebase.firestore().collection('vidaMinisterio').doc('main')];
+ for(const oldRef of oldRefs){try{const old=await oldRef.get();if(old.exists){const d=old.data();if(d.data&&typeof d.data==='object')initial=d.data;else if(d&&typeof d==='object'&&(d.programs||d.congregation))initial=d;break;}}catch(err){console.warn('No se pudo leer una fuente anterior de datos:',err);}}
+ if(!initial.programs?.length&&!initial.congregation?.name){try{const local=JSON.parse(localStorage.getItem(KEY)||'null');if(local&&typeof local==='object')initial=local;}catch{}}
  await ref.set({data:initial,revision:1,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.uid});
 }
-function connectCloud(user){
+async function connectCloud(user){
  currentUser=user;cloudReady=false;cloudRevision=0;cloudWriting=false;
- const admin=isAdminUser(user);
- $('loginPanel').querySelector('#loginButton').classList.add('hidden');$('logoutButton').classList.remove('hidden');
- $('appMain').classList.remove('hidden');setReadOnlyMode(!admin);showTab('importar');
- activeWorkspaceId=user.uid;activeStorageKey=KEY+'_'+user.uid;activeWorkspaceRef=workspaceRefFor(user);
- setAuthMessage('Abriendo espacio independiente…');
- if(stopCloudListener){stopCloudListener();stopCloudListener=null;}
- activeWorkspaceRef.get().then(async snap=>{
-   if(!currentUser||currentUser.uid!==user.uid)return;
-   if(!snap.exists){
-     if(!admin){refreshFromCloud(emptyWorkspace());setAuthMessage('No existe un espacio de trabajo para esta cuenta.');return;}
-     await initializeWorkspace(user,activeWorkspaceRef);
-   }
-   if(!currentUser||currentUser.uid!==user.uid)return;
-   stopCloudListener=activeWorkspaceRef.onSnapshot(s=>{
-     if(!s.exists)return;
-     const cloudData=s.data();cloudRevision=Number(cloudData.revision||0);
-     if(!cloudWriting)refreshFromCloud(cloudData.data||emptyWorkspace());
-     cloudReady=true;
-     setAuthMessage('Conectado al espacio independiente de '+(user.email||'este administrador')+'. Revisión '+cloudRevision+'.');
-   },err=>setAuthMessage('Error al leer Firebase: '+err.message));
- }).catch(e=>setAuthMessage('No se pudo abrir el espacio de trabajo: '+e.message));
+ try{
+  let profileSnap=await userProfileRef(user.uid).get();
+  if(ADMIN_UIDS.includes(user.uid)){
+   currentUserRole='admin';
+   if(!profileSnap.exists)await userProfileRef(user.uid).set({uid:user.uid,email:user.email||'',name:'Administrador',role:'admin',active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   profileSnap=await userProfileRef(user.uid).get();
+  }else{
+   if(!profileSnap.exists){setAuthMessage('Esta cuenta todavía no está autorizada por el administrador.');await firebase.auth().signOut();return;}
+   currentUserProfile=profileSnap.data();
+   if(currentUserProfile.active===false){setAuthMessage('Tu cuenta está desactivada. Comunícate con el administrador.');await firebase.auth().signOut();return;}
+   currentUserRole=currentUserProfile.role==='admin'?'admin':'user';
+  }
+  currentUserProfile=profileSnap.exists?profileSnap.data():{role:currentUserRole,active:true};
+  $('loginFields').classList.add('hidden');$('logoutButton').classList.remove('hidden');
+  $('appMain').classList.remove('hidden');applyRoleUI();showTab('importar');
+  activeWorkspaceRef=sharedWorkspaceRef();activeWorkspaceId='shared';activeStorageKey=KEY;
+  setAuthMessage('Sesión iniciada: '+(user.email||'')+' · Rol: '+(isAdminUser(user)?'Administrador':'Usuario')+'. Conectando con los datos compartidos…');
+  if(stopCloudListener){stopCloudListener();stopCloudListener=null;}
+  let sharedSnap=await activeWorkspaceRef.get();
+  if(!sharedSnap.exists){if(!isAdminUser(user)){setAuthMessage('El administrador todavía debe inicializar el espacio compartido.');return;}await initializeSharedWorkspace(user,activeWorkspaceRef);}
+  if(!currentUser||currentUser.uid!==user.uid)return;
+  stopCloudListener=activeWorkspaceRef.onSnapshot(s=>{
+   if(!s.exists)return;const cloudData=s.data();cloudRevision=Number(cloudData.revision||0);
+   if(!cloudWriting)refreshFromCloud(cloudData.data||emptyWorkspace());cloudReady=true;
+   setAuthMessage('Conectado a los datos compartidos de la congregación · '+(isAdminUser(user)?'Administrador':'Usuario')+'.');
+  },err=>setAuthMessage('Error al leer Firebase: '+err.message));
+ }catch(e){setAuthMessage('No se pudo abrir la aplicación: '+e.message);}
 }
-// Guardado transaccional dentro del espacio del usuario autenticado.
+// Solo administradores pueden guardar cambios en el espacio compartido.
 persist=function(){
- const serialized=JSON.stringify(db);localStorage.setItem(activeStorageKey,serialized);
+ const serialized=JSON.stringify(db);localStorage.setItem(KEY,serialized);
  if(!isAdminUser(currentUser)||!cloudReady||!activeWorkspaceRef)return;
- if(serialized.length>900000){setAuthMessage('Los datos superan el tamaño seguro de este documento. No se enviaron a Firebase.');return;}
- if(cloudWriting){setAuthMessage('Hay un guardado en curso. Espera a que termine.');return;}
- cloudWriting=true;const payload=JSON.parse(serialized);const ref=activeWorkspaceRef;
- firebase.firestore().runTransaction(async tx=>{
-   const snap=await tx.get(ref);const current=snap.exists?Number(snap.data().revision||0):0;const next=current+1;
-   tx.set(ref,{data:payload,revision:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid},{merge:true});
-   return next;
- }).then(next=>{cloudRevision=next;setAuthMessage('Guardado en tu espacio de Firebase. Revisión '+next+'.');})
- .catch(e=>setAuthMessage('Error al guardar en tu espacio de Firebase: '+e.message))
- .finally(()=>{cloudWriting=false;});
+ if(serialized.length>900000){setAuthMessage('Los datos superan el tamaño seguro del documento. No se enviaron a Firebase.');return;}
+ if(cloudWriting)return;cloudWriting=true;const payload=JSON.parse(serialized),ref=activeWorkspaceRef;
+ firebase.firestore().runTransaction(async tx=>{const snap=await tx.get(ref);const next=(snap.exists?Number(snap.data().revision||0):0)+1;tx.set(ref,{data:payload,revision:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid},{merge:true});return next;})
+ .then(next=>{cloudRevision=next;setAuthMessage('Cambios guardados y sincronizados con Firebase.');})
+ .catch(e=>setAuthMessage('Error al guardar en Firebase: '+e.message)).finally(()=>{cloudWriting=false;});
+};
+async function loadUsers(){
+ if(!isAdminUser(currentUser))return;const host=$('usersList');if(!host)return;host.innerHTML='<p class="hint">Cargando usuarios…</p>';
+ try{const snap=await firebase.firestore().collection('vidaMinisterioUsers').get();const rows=[];snap.forEach(doc=>{const u=doc.data();rows.push({...u,uid:doc.id});});rows.sort((a,b)=>(a.name||a.email||'').localeCompare(b.name||b.email||'','es'));
+  host.innerHTML=rows.length?`<table class="board-table"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th class="no-print">Acciones</th></tr></thead><tbody>${rows.map(u=>`<tr><td>${esc(u.name||'')}</td><td>${esc(u.email||'')}</td><td>${u.role==='admin'?'Administrador':'Usuario'}</td><td>${u.active===false?'Desactivado':'Activo'}</td><td class="no-print">${u.uid===currentUser.uid?'Cuenta actual':`<button class="btn secondary" data-toggle-user="${esc(u.uid)}" data-active="${u.active===false?'0':'1'}">${u.active===false?'Activar':'Desactivar'}</button> <button class="btn secondary" data-role-user="${esc(u.uid)}" data-role="${u.role==='admin'?'admin':'user'}">Cambiar rol</button> <button class="btn secondary" data-reset-user="${esc(u.email||'')}">Restablecer contraseña</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Todavía no hay usuarios registrados.</p>';
+  host.querySelectorAll('[data-toggle-user]').forEach(b=>b.onclick=async()=>{const active=b.dataset.active!=='1';try{await userProfileRef(b.dataset.toggleUser).set({active,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid},{merge:true});setUsersMessage(active?'Usuario activado.':'Usuario desactivado.');loadUsers();}catch(e){setUsersMessage('No se pudo cambiar el estado: '+e.message);}});
+  host.querySelectorAll('[data-role-user]').forEach(b=>b.onclick=async()=>{const role=b.dataset.role==='admin'?'user':'admin';if(!confirm('¿Cambiar el rol de esta cuenta a '+(role==='admin'?'Administrador':'Usuario')+'?'))return;try{await userProfileRef(b.dataset.roleUser).set({role,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid},{merge:true});setUsersMessage('Rol actualizado.');loadUsers();}catch(e){setUsersMessage('No se pudo cambiar el rol: '+e.message);}});
+  host.querySelectorAll('[data-reset-user]').forEach(b=>b.onclick=async()=>{try{await firebase.auth().sendPasswordResetEmail(b.dataset.resetUser);setUsersMessage('Se envió un enlace para restablecer la contraseña a '+b.dataset.resetUser+'.');}catch(e){setUsersMessage('No se pudo enviar el correo: '+e.message);}});
+ }catch(e){host.innerHTML='<p class="hint">No se pudo cargar la lista: '+esc(e.message)+'</p>';}
+}
+$('createUserButton').onclick=async()=>{
+ if(!isAdminUser(currentUser))return;const name=$('newUserName').value.trim(),email=$('newUserEmail').value.trim(),password=$('newUserPassword').value,role=$('newUserRole').value;
+ if(!name||!email||password.length<6){setUsersMessage('Completa el nombre, un correo válido y una contraseña de al menos 6 caracteres.');return;}
+ const btn=$('createUserButton');btn.disabled=true;setUsersMessage('Creando cuenta…');let secondary=null;
+ try{
+  secondary=firebase.apps.find(a=>a.name==='userCreator')||firebase.initializeApp(firebaseConfig,'userCreator');
+  const credential=await secondary.auth().createUserWithEmailAndPassword(email,password);const newUser=credential.user;
+  await userProfileRef(newUser.uid).set({uid:newUser.uid,name,email,role,active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+  await secondary.auth().signOut();$('newUserName').value='';$('newUserEmail').value='';$('newUserPassword').value='';$('newUserRole').value='user';setUsersMessage('Cuenta creada correctamente. El usuario ya puede iniciar sesión.');await loadUsers();
+ }catch(e){setUsersMessage('No se pudo crear la cuenta: '+(e.code==='auth/email-already-in-use'?'ese correo ya está registrado.':e.message));}
+ finally{btn.disabled=false;}
 };
 try{
  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
  firebase.auth().onAuthStateChanged(user=>{
-   if(user){connectCloud(user);}
-   else{
-     currentUser=null;cloudReady=false;activeWorkspaceRef=null;activeWorkspaceId='';activeStorageKey=KEY;if(stopCloudListener){stopCloudListener();stopCloudListener=null;}
-     $('appMain').classList.remove('hidden');setReadOnlyMode(false);$('loginButton').classList.remove('hidden');$('logoutButton').classList.add('hidden');showTab('acceso');
-     setAuthMessage('Ingresa con tu cuenta autorizada.');
-   }
+  if(user){connectCloud(user);}
+  else{
+   currentUser=null;currentUserRole='user';currentUserProfile=null;cloudReady=false;activeWorkspaceRef=null;activeWorkspaceId='';activeStorageKey=KEY;
+   if(stopCloudListener){stopCloudListener();stopCloudListener=null;}
+   $('appMain').classList.remove('hidden');$('loginFields').classList.remove('hidden');$('loginButton').classList.remove('hidden');$('logoutButton').classList.add('hidden');
+   document.querySelectorAll('.admin-only').forEach(el=>el.classList.add('hidden'));showTab('acceso');setAuthMessage('Inicia sesión con tu cuenta autorizada.');
+  }
  });
 }catch(e){setAuthMessage('No se pudo iniciar Firebase: '+e.message);}
 $('loginButton').onclick=async()=>{
  const email=$('loginEmail').value.trim(),password=$('loginPassword').value;
  if(!email||!password){setAuthMessage('Escribe tu correo y contraseña.');return;}
- $('loginButton').disabled=true;setAuthMessage('Verificando acceso...');
+ $('loginButton').disabled=true;setAuthMessage('Verificando acceso…');
  try{await firebase.auth().signInWithEmailAndPassword(email,password);$('loginPassword').value='';}
  catch(e){setAuthMessage('No se pudo iniciar sesión: '+(e.code==='auth/invalid-credential'?'correo o contraseña incorrectos.':e.message));}
  finally{$('loginButton').disabled=false;}
